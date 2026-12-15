@@ -9,6 +9,7 @@ Welcome to the **Interview Ready with Java — Obsidian Knowledge Platform**. Th
 All documentation files live inside their respective topic domains:
 * `CORE_JAVA/` — Core Java concepts, memory model, concurrency, design patterns.
 * `SPRING_BOOT/` — Spring Framework, MVC, Data JPA, Security, Microservices.
+* `FRONTEND/` — JavaScript, TypeScript, Angular, browser, performance, security, and frontend interview preparation.
 * `SYSTEM_DESIGN/` — Distributed systems, HLD case studies, and LLD problems.
 * `DATABASE_CACHING/` — SQL engines, B+ Trees, NoSQL, and Redis caching.
 * `JAVA_DSA/` — Data structures, algorithms, problem patterns, and LeetCode solutions.

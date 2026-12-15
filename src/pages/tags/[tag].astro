@@ -22,6 +22,7 @@ interface Props {
 }
 
 const { tag, docs, navigation } = Astro.props;
+const tagPages = new Set(getAllTags().map((entry) => entry.tag));
 
 const domains = new Map<string, number>();
 for (const doc of docs) {
@@ -35,6 +36,7 @@ for (const doc of docs) {
   }
 }
 const coTags = [...relatedTags.entries()]
+  .filter(([item]) => tagPages.has(item))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .slice(0, 12);
 

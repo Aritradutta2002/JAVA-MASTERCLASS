@@ -2,6 +2,7 @@
 export const DOMAIN_TITLES: Record<string, string> = {
   'core-java': 'Core Java',
   'spring-boot': 'Spring & Spring Boot',
+  'frontend': 'Frontend Interview Masterclass',
   'system-design': 'System Design',
   'database-caching': 'Databases & Caching',
   'java-dsa': 'Data Structures & Algorithms',
@@ -14,6 +15,7 @@ export const DOMAIN_ORDER = [
   'root',
   'core-java',
   'spring-boot',
+  'frontend',
   'system-design',
   'database-caching',
   'java-dsa',
@@ -26,6 +28,8 @@ export const DOMAIN_DESCRIPTIONS: Record<string, string> = {
     'OOP, the JVM and memory model, collections, generics, modern Java, concurrency, design patterns, and the language internals interviewers keep returning to.',
   'spring-boot':
     'Spring Boot fundamentals, Spring Core and AOP, MVC, JPA and Hibernate, Security, JWT, OAuth2, microservices, messaging, caching, and deployment.',
+  'frontend':
+    'A visual 3–4 year frontend interview curriculum: JavaScript internals, TypeScript, modern Angular and RxJS, browser rendering, performance, security, accessibility, coding, and design scenarios.',
   'system-design':
     'A production-grade architecture curriculum: fundamentals, distributed systems, data, caching, messaging, APIs, security, observability, HLD case studies, and LLD.',
   'database-caching':
@@ -54,6 +58,12 @@ export const DOMAIN_COLORS: Record<
     text: 'var(--domain-spring-boot-text)',
     border: 'var(--domain-spring-boot-border)',
     hex: '#087f5b',
+  },
+  frontend: {
+    bg: 'var(--domain-frontend-bg)',
+    text: 'var(--domain-frontend-text)',
+    border: 'var(--domain-frontend-border)',
+    hex: '#be185d',
   },
   'system-design': {
     bg: 'var(--domain-system-design-bg)',
@@ -96,8 +106,8 @@ export const DOMAIN_COLORS: Record<
 export const SITE = {
   name: 'Java Masterclass',
   shortName: 'Java Masterclass',
-  tagline: 'A connected knowledge base for Java, Spring, system design, and algorithms.',
+  tagline: 'A connected knowledge base for Java, frontend engineering, system design, and algorithms.',
   description:
-    'A premium, Obsidian-inspired knowledge base for Java backend engineering: Core Java internals, Spring Boot, system design, databases, caching, and data structures and algorithms.',
+    'A premium, Obsidian-inspired knowledge base for Java backend and frontend engineering: Core Java, Spring Boot, JavaScript, TypeScript, Angular, system design, databases, and algorithms.',
   github: 'https://github.com/',
 };

@@ -74,6 +74,18 @@ const paths = [
     highlight: 'Cloud-Ready Microservices',
   },
   {
+    id: 'frontend-interview-masterclass',
+    title: 'Frontend interview masterclass',
+    description: 'JavaScript runtime depth, TypeScript, modern Angular, browser internals, performance, security, accessibility, and practical design rounds.',
+    href: '/paths#frontend-interview-masterclass',
+    domain: 'Frontend',
+    level: 'Intermediate → Advanced',
+    weeks: '4 weeks',
+    hours: '~32 hrs',
+    docs: allDocs.filter((doc) => doc.domain === 'frontend').length,
+    highlight: 'JavaScript, TypeScript & Angular',
+  },
+  {
     id: 'distributed-systems-and-hld',
     title: 'Distributed systems & HLD',
     description: 'CAP, PACELC, storage engines, sharding, consensus, distributed caching, event messaging, and 12 end-to-end case studies.',
@@ -120,7 +132,7 @@ const workspaceConnections = graph.outgoing[workspaceDoc?.slug] ?? [];
       <div class="technical-label flex flex-wrap items-center gap-2 text-obs-text-muted"><span class="status-dot"></span><span>JAVA KNOWLEDGE SYSTEM</span><span aria-hidden="true">/</span><span>{fmt.format(stats.documents)} DOCUMENTS ONLINE</span></div>
       <h1 id="hero-heading" class="hero-title mt-6">Read deeply.<br /><span class="text-obs-text-secondary">Connect everything.</span></h1>
       <div class="home-lead-grid mt-6"><p class="m-0 max-w-2xl text-sm leading-relaxed text-obs-text-secondary sm:text-base">{SITE.description} Deep runtime theory, production architectures, code, diagrams, and interview questions, unified in one navigable knowledge system.</p><div class="hidden items-start gap-8 lg:flex" aria-label="Curriculum statistics"><div><p class="technical-label m-0 text-obs-text-muted">LINKED REFERENCES</p><p class="mt-2 text-2xl font-semibold text-obs-text-primary">{fmt.format(graph.edges.length)}</p></div><div><p class="technical-label m-0 text-obs-text-muted">CODE EXAMPLES</p><p class="mt-2 text-2xl font-semibold text-obs-text-primary">{fmt.format(stats.codeBlocks)}</p></div></div></div>
-      <form action="/search" method="get" class="relative mt-8 flex" role="search"><Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-obs-text-muted" /><label for="home-search" class="sr-only">Search the Java Masterclass</label><input id="home-search" type="search" name="q" placeholder="Search JVM memory, Spring Security, Kafka, DP…" class="field min-w-0 flex-1 rounded-r-none py-3 pl-11 pr-3 text-sm text-obs-text-primary placeholder:text-obs-text-muted focus:outline-none" /><button type="submit" class="btn btn-primary shrink-0 rounded-l-none px-6">Search <ArrowRight className="h-4 w-4" /></button></form>
+      <form action="/search" method="get" class="relative mt-8 flex" role="search"><Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-obs-text-muted" /><label for="home-search" class="sr-only">Search the Java Masterclass</label><input id="home-search" type="search" name="q" placeholder="Search JVM, Angular signals, event loop, Kafka…" class="field min-w-0 flex-1 rounded-r-none py-3 pl-11 pr-3 text-sm text-obs-text-primary placeholder:text-obs-text-muted focus:outline-none" /><button type="submit" class="btn btn-primary shrink-0 rounded-l-none px-6">Search <ArrowRight className="h-4 w-4" /></button></form>
       <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-obs-text-muted"><a href="/overview" class="min-h-8 inline-flex items-center gap-1.5 font-medium text-obs-text-primary hover:underline underline-offset-4">Start reading <ArrowRight className="h-3.5 w-3.5" /></a><a href="#curriculum" class="min-h-8 inline-flex items-center hover:text-obs-text-primary">Explore the curriculum</a><span class="ml-auto technical-label">SEARCHABLE / LINKED / LOCAL-FIRST</span></div>
     </section>
     <WorkspacePreview domains={domainCards} mostConnected={workspaceDoc} workspaceDomain={workspaceDomain} outgoing={workspaceConnections} documentCount={stats.documents} connectionCount={workspaceDoc.degree} />

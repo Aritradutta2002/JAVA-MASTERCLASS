@@ -8,6 +8,10 @@ import { Search } from 'lucide-react';
 const allDocs = getAllDocs();
 const navigation = buildNavigationTree(allDocs);
 const tagEntries = getAllTags(allDocs);
+const tagCounts = new Map<string, number>();
+for (const doc of allDocs) {
+  for (const tag of doc.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
 
 const totalMentions = tagEntries.reduce((sum, entry) => sum + entry.count, 0);
 const taggedDocs = new Set(tagEntries.flatMap((entry) => entry.docs.map((doc) => doc.slug))).size;
@@ -70,8 +74,8 @@ const fmt = new Intl.NumberFormat('en-US');
               class="tag-chip group flex items-center gap-2 rounded-lg border border-obs-border bg-obs-surface px-3 py-1.5 text-caption text-obs-text-secondary transition-colors hover:border-obs-accent/45 hover:bg-obs-hover hover:text-obs-text-primary"
             >
               <span class="font-medium group-hover:text-obs-accent">#{entry.tag}</span>
-              <span class="rounded-full border border-obs-border bg-obs-canvas px-1.5 py-px font-mono text-micro text-obs-text-muted">
-                {entry.count}
+              <span class="rounded-full border border-obs-border bg-obs-canvas px-1.5 py-px font-mono text-micro text-obs-text-muted transition-colors group-hover:text-obs-text-primary">
+                {tagCounts.get(entry.tag) ?? entry.count}
               </span>
             </a>
           ))}

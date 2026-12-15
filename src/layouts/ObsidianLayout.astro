@@ -21,6 +21,7 @@ import type {
   OutgoingLinkItem,
 } from '../lib/types';
 import { DOMAIN_COLORS, SITE } from '../lib/constants';
+import { getAllTags } from '../lib/content';
 import {
   Plus,
   ArrowLeft,
@@ -81,6 +82,7 @@ const {
 
 void navigation;
 
+const tagPages = new Set(getAllTags().map((entry) => entry.tag));
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const site = Astro.site ?? new URL('https://java-masterclass.dev');
 const canonical = new URL(canonicalPath ?? pathname, site).toString();
@@ -409,9 +411,9 @@ const jsonLd = {
                     {doc.lastUpdated && <span>Updated {doc.lastUpdated}</span>}
                   </div>
 
-                  {doc.tags.length > 0 && (
+                  {doc.tags.some((tag) => tagPages.has(tag)) && (
                     <div class="flex flex-wrap gap-1.5">
-                      {doc.tags.slice(0, 9).map((tag) => (
+                      {doc.tags.filter((tag) => tagPages.has(tag)).slice(0, 9).map((tag) => (
                         <a
                           href={`/tags/${encodeURIComponent(tag)}`}
                           class="rounded-md border border-obs-border-subtle bg-obs-canvas-soft px-1.5 py-0.5 font-mono text-micro text-obs-text-muted transition-colors hover:border-obs-accent/40 hover:text-obs-accent"

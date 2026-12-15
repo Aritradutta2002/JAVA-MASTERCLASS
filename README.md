@@ -53,6 +53,7 @@ Interview-Ready-with-Java/
 │
 ├── 📂 CLOUD_DEVOPS/           # Cloud & DevOps syllabus + quick reference
 ├── 📂 DOCKER_JAVA_BACKEND/    # Docker for Java backend syllabus + quick reference
+├── 📂 FRONTEND/               # JavaScript, TypeScript, Angular & Frontend Interviews
 ├── 📂 docs/                   # Authoring and deployment guides
 │
 └── 📂 JAVA_DSA/               # Data Structures & Algorithms
@@ -168,6 +169,21 @@ push-back), production incident walkthroughs and system design solutions.
 >
 > 🔥 Start with the **[SPRING_BOOT Master Index](./SPRING_BOOT/README.md)** — it has the
 > **Top-54 question bank**, the 8-week study plan, and the counter-question technique.
+
+---
+
+## Frontend Interview Masterclass
+
+A dedicated **3–4 years experience frontend interview track** with visual, in-depth answers, code walkthroughs, output drills, production scenarios, and interviewer follow-ups.
+
+| Area | What you will master |
+|------|----------------------|
+| **JavaScript** | Runtime internals, closures, `this`, prototypes, event loop, promises, async coding |
+| **TypeScript** | Type narrowing, generics, utility types, conditional types, variance, runtime boundaries |
+| **Angular** | Standalone APIs, signals, change detection, RxJS, HTTP, forms, routing, testing, production |
+| **Frontend** | Browser rendering, HTML/CSS, performance, security, accessibility, and design rounds |
+
+Start with the **[Frontend Master Index](FRONTEND/README.md)** or use the **[Frontend Quick Reference](FRONTEND/QUICK-REFERENCE.md)** for last-minute revision.
 
 ---
 

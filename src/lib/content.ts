@@ -21,6 +21,7 @@ export { DOMAIN_TITLES, DOMAIN_COLORS, DOMAIN_DESCRIPTIONS };
 const CONTENT_DOMAINS = [
   'CORE_JAVA',
   'SPRING_BOOT',
+  'FRONTEND',
   'SYSTEM_DESIGN',
   'DATABASE_CACHING',
   'JAVA_DSA',
@@ -241,6 +242,16 @@ const TAG_RULES: Array<{ pattern: RegExp; tags: string[] }> = [
   { pattern: /interview|question|mock|checklist/i, tags: ['interview'] },
 ];
 
+const FRONTEND_TAG_RULES: Array<{ pattern: RegExp; tags: string[] }> = [
+  { pattern: /javascript|event loop|closure|prototype|promise|async.await/i, tags: ['javascript'] },
+  { pattern: /typescript/i, tags: ['typescript'] },
+  { pattern: /angular|rxjs|observable|change detection|zoneless/i, tags: ['angular', 'rxjs'] },
+  { pattern: /browser|css|dom|cors|web api|frontend/i, tags: ['frontend', 'browser'] },
+  { pattern: /core web vitals|\blcp\b|\binp\b|\bcls\b|bundle|rendering performance|performance/i, tags: ['performance'] },
+  { pattern: /accessibility|\baria\b|keyboard navigation|focus management|web vitals/i, tags: ['accessibility'] },
+  { pattern: /interview|question|mock|checklist/i, tags: ['interview'] },
+];
+
 function deriveTags(relPath: string, title: string, domain: string, category: string): string[] {
   const tags = new Set<string>();
   tags.add(domain);
@@ -255,13 +266,14 @@ function deriveTags(relPath: string, title: string, domain: string, category: st
     if (
       categoryTag &&
       categoryTag !== domain &&
-      !['resources', 'general', 'start-here'].includes(categoryTag)
+      !['resources', 'general', 'start-here', 'frontend'].includes(categoryTag)
     ) {
       tags.add(categoryTag);
     }
   }
   const haystack = `${relPath} ${title}`;
-  for (const rule of TAG_RULES) {
+  const rules = domain === 'frontend' ? FRONTEND_TAG_RULES : TAG_RULES;
+  for (const rule of rules) {
     if (rule.pattern.test(haystack)) {
       for (const tag of rule.tags) tags.add(tag);
     }
