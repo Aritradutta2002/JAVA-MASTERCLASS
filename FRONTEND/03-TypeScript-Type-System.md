@@ -5,7 +5,7 @@
 > **Prerequisites:** [JavaScript core and runtime](./01-JavaScript-Core-and-Runtime.md)  
 > **Last Updated:** 2026
 
-TypeScript experiences are valuable when you can explain the checker's behavior, not just decorate variables with types. The goal is not to silence the compiler; it is to model valid states, make invalid states unrepresentable where practical, and validate untrusted data at system boundaries.
+TypeScript interviews reward precision about the boundary between compile-time evidence and runtime reality. The goal is not to silence the compiler; it is to model valid states, make invalid states unrepresentable where practical, and validate untrusted data at system boundaries.
 
 ## Interview map
 
@@ -374,11 +374,11 @@ class Animal { name = 'animal' }
 class Dog extends Animal { bark() { return 'woof'; } }
 class Cat extends Animal { meow() { return 'meow'; } }
 
-const dogs: Dog[] = [new Dog()];
+const dogs: Dog[] = [];
 const animals: Animal[] = dogs;  // Allowed by TypeScript's array design.
-animals.push(new Cat());        // No compile-time error here.
-const first: Dog = dogs[0];
-// first.bark();                // Runtime failure: the first item is a Cat.
+animals.push(new Cat());         // No compile-time error here.
+const first = dogs[0];           // Inferred as Dog (or Dog | undefined with noUncheckedIndexedAccess).
+// if (first) first.bark();      // Runtime failure: first is actually a Cat!
 ```
 
 ```typescript
@@ -411,18 +411,20 @@ Method declarations in object and class interfaces are bivariant for historical,
 export const ROLES = ['admin', 'editor', 'viewer'] as const;
 export type Role = (typeof ROLES)[number]; // "admin" | "editor" | "viewer"
 
-const statusLabels: Record<Role, string> = {
+const statusLabels = {
   admin: 'Administrator',
   editor: 'Editor',
   viewer: 'Viewer',
-};
+} as const satisfies Record<Role, string>;
+
+const adminLabel: 'Administrator' = statusLabels.admin; // Validates contract without widening keys/values.
 
 function isRole(value: unknown): value is Role {
   return typeof value === 'string' && ROLES.some(role => role === value);
 }
 
 const role = 'admin' as const;
-const label = statusLabels[role]; // "Administrator"
+const label = adminLabel; // "Administrator"
 
 const routes = [
   { path: '/home', exact: true },

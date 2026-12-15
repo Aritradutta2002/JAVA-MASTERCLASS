@@ -18,6 +18,8 @@ const routes = [
   '/index-all',
   '/404',
   '/core-java/01-core-java-oop/01-oop-foundations-and-4-pillars',
+  '/frontend',
+  '/frontend/04-angular-core-and-reactivity',
 ];
 const viewports = [
   { width: 320, height: 568 },

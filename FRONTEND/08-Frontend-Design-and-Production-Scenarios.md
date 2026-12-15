@@ -42,6 +42,18 @@ For scale, calculate rough data sizes and query patterns rather than making vagu
 
 **30-second answer.** Clarify whether the user is selecting from the full data source or searching a large backend index. Keep typed value separate from highlighted and selected suggestions. Debounce and deduplicate input, cancel or supersede prior searches, guard results against staleness, and show distinct idle, loading, no-results and error states. The accessible pattern is a combobox with correct expanded state, active descendant or a keyboard-focus alternative, clear keyboard instructions, and no forced selection just because suggestions appear.
 
+```mermaid
+flowchart TD
+    A["User types in combobox"] --> B["Debounce + trim + distinctUntilChanged"]
+    B --> C{"Length >= minimum?"}
+    C -->|"No"| D["Idle / prompt state"]
+    C -->|"Yes"| E["Cancel previous request (AbortController / switchMap)"]
+    E --> F["Fetch latest query with requestId"]
+    F -->|"Matches latest"| G["Render results / empty + aria-live count"]
+    F -->|"Stale response"| H["Discard silently"]
+    F -->|"Non-abort error"| I["Error state with retry"]
+```
+
 ```text
                  initial input
                       |
@@ -194,6 +206,17 @@ stop();
 
 **30-second answer.** An offline system must separate locally authored drafts from durable server records. Persist the draft through an async storage path, show whether it is saved locally or synced, and avoid calling it completed until the server confirms it. Synchronization needs an operation identity and ordering rules; concurrent edits may conflict. Let the user resolve unresolved differences instead of silently choosing a destructive “latest wins” policy.
 
+```mermaid
+flowchart LR
+    A["User edits form"] --> B["Save local draft (IndexedDB)"]
+    B --> C["Show 'Saved on device' status"]
+    C --> D["Enqueue mutation + idempotencyKey"]
+    D -->|"Online"| E["Send to server with version/ETag"]
+    E -->|"200 OK"| F["Clear queue, mark synced"]
+    E -->|"409 Conflict"| G["Preserve both versions for user resolution"]
+    E -->|"Network timeout"| H["Status unknown: retry safely with same key"]
+```
+
 ```text
 Edit -> local draft (optional debounce, explicit saved-to-device state)
        -> queued command with idempotency key
@@ -207,7 +230,6 @@ Edit -> local draft (optional debounce, explicit saved-to-device state)
 
 **Trap and production consequence.** IndexedDB shared per origin can be accessed by other scripts of the same origin, so don't persist sensitive secrets without a deliberate design. Storage scope, eviction, corrupt old formats, multi-tab writes, and logout cleanup are part of the contract. An offline queue cannot manufacture fresh authorization or bypass server conflict rules. Multiple tabs need coordination or stale awareness. Autosaving every partial keystroke as a server-valid record may be wrong. Clear a queued command only after acknowledgement, and retain enough status to retry ambiguous operations safely.
 
----
 ---
 
 ## Q8. A JavaScript Promise concurrency and retry coding problem

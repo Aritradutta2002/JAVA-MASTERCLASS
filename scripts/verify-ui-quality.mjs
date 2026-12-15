@@ -130,6 +130,7 @@ function domainPair(vars, id) {
 const domainIds = [
   'core-java',
   'spring-boot',
+  'frontend',
   'system-design',
   'database-caching',
   'java-dsa',

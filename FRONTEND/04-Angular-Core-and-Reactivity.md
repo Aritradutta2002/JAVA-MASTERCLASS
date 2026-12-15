@@ -12,7 +12,7 @@ A 3–4 year Angular candidate should know more than decorators and getters. Int
 - [Q1–Q3: architecture, components, and forms](#q1-how-does-an-angular-application-start-without-an-ngmodule)
 - [Q4–Q6: lifecycle, template control flow, and pipes](#q4-in-what-order-do-lifecycle-hooks-run)
 - [Q7–Q8: dependency injection and routing](#q7-how-does-angular-dependency-injection-resolve-a-provider)
-- [Q9–Q12: change detection, signals, SSR-related reactivity, and testing](#q9-how-does-angular-change-detection-decide-what-to-update)
+- [Q9–Q12: change detection, signals, zoneless, and testing](#q9-how-does-angular-change-detection-decide-what-to-update)
 
 ---
 
@@ -364,7 +364,20 @@ bootstrapApplication(App, {
 });
 ```
 
-**Deep mechanics.** `Injector` and `EnvironmentInjector` form a hierarchy through the Angular root, route, and component tree. A child can provide the same token for a different implementation or instance. Importing a provider into a component's `providers` can create per-instance state and duplicate caches, even when another provider with the same token exists above it. Request, element, and application injectors have different lifetimes; “the service is always a singleton” is true only with the appropriate scope.
+**Deep mechanics.** `Injector` and `EnvironmentInjector` form a two-tier lookup hierarchy. When a component calls `inject(Token)`, Angular walks **ElementInjector** containers up the component/directive DOM tree first, then falls back through the **EnvironmentInjector** chain (route injectors → root injector → platform injector → `NullInjector`, which throws unless `{ optional: true }`). Resolution modifiers control this walk: `{ optional: true }` returns `null` instead of throwing, `{ self: true }` checks only the current injector, `{ skipSelf: true }` starts from the parent injector, and `{ host: true }` stops at the host component boundary.
+
+```mermaid
+flowchart TD
+    A["Component calls inject(Token)"] --> B["Current ElementInjector"]
+    B -->|"Not found"| C["Parent ElementInjectors"]
+    C -->|"Reached root element"| D["Route / EnvironmentInjector"]
+    D -->|"Not found"| E["Root & Platform Injector"]
+    E -->|"Not found"| F{"optional: true?"}
+    F -->|"Yes"| G["Return null"]
+    F -->|"No"| H["Throw NullInjectorError"]
+```
+
+Importing a provider into a component's `providers` creates per-instance state and separate caches, even when another provider with the same token exists above it. Request, element, and application injectors have different lifetimes; “the service is always a singleton” is true only with the appropriate scope.
 
 ```typescript
 // Feature component: this cache belongs to this component instance.
@@ -531,7 +544,7 @@ An effect is not the place to write another signal that mirrors total.
 
 **Trap and production consequence.** Avoid an effect that `set`s another signal derived from its input. That creates order-dependent cascades and an opportunity for loops. `computed` expresses the relation without imperative propagation. Reading an unrelated signal inside a computed or effect makes it an unintended dependency; make read/set relationships explicit instead of routinely suppressing hidden dependencies. Signal writing can notify consumers directly; Angular still schedules checks and updates rather than running them synchronously inside every setter. You can combine signals, OnPush, and immutable inputs to reduce work. Regular browser notifications in an effect may also need cleanup.
 
-**Follow-up: can an effect initialize a value once from another signal?** If the derived value needs to be initialized once and then edited independently (for example, a form copy of a selected row), use an API designed for that relationship or explicit user/action logic. An effect that manually tracks “have I initialized yet” is fragile across resets and source changes. Also consider whether the separate copy should exist at all.
+**Follow-up: can an effect initialize a value once from another signal?** If a writable state needs to derive its initial value from a source signal and reset whenever that source changes while remaining locally editable (for example, a selected row or default page size), modern Angular provides `linkedSignal` for that exact pattern. Using an `effect()` that manually tracks “have I initialized yet” is fragile across resets and source changes. Also consider whether a separate mutable copy should exist at all.
 
 ---
 
@@ -626,8 +639,3 @@ describe('ProductCard', () => {
 6. Tests belong at the risky seams: business rules, user behavior, async failure paths, and the boundaries around unreliable systems.
 
 For framework-specific HTTP, RxJS, error handling, and testing drills, continue to [Angular RxJS, HTTP, and production](./05-Angular-RxJS-HTTP-and-Production.md). For web-platform security and performance, continue to [frontend production topics](./07-Performance-Security-and-Accessibility.md).
-
-
----
-
----

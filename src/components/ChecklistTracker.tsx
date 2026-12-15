@@ -12,6 +12,7 @@ import {
   Compass,
   Database,
   Code2,
+  PanelsTopLeft,
   Search,
   Filter,
   ArrowRight,
@@ -169,11 +170,38 @@ const CHECKLIST_DATA: ChecklistDomain[] = [
       },
     ],
   },
+  {
+    domain: 'frontend',
+    title: 'Frontend Interview Masterclass (10 Chapters)',
+    groups: [
+      {
+        name: 'JavaScript, Async & TypeScript (Week 1)',
+        items: [
+          { id: 'fe-00', title: '00. Frontend Interview Masterclass Overview & Top 40 Bank', slug: '/frontend' },
+          { id: 'fe-01', title: '01. JavaScript Core & Runtime (Scope, Closures, this, Prototypes, ESM)', slug: '/frontend/01-javascript-core-and-runtime' },
+          { id: 'fe-02', title: '02. Async JavaScript & Coding (Event Loop, Promises, Retry, Combinators)', slug: '/frontend/02-async-javascript-and-coding' },
+          { id: 'fe-03', title: '03. TypeScript Type System (Narrowing, Generics, Conditionals, Variance)', slug: '/frontend/03-typescript-type-system' },
+        ],
+      },
+      {
+        name: 'Angular, Platform & Production Scenarios (Weeks 2-4)',
+        items: [
+          { id: 'fe-04', title: '04. Angular Core & Reactivity (Standalone, DI, Signals, OnPush, Zoneless)', slug: '/frontend/04-angular-core-and-reactivity' },
+          { id: 'fe-05', title: '05. Angular RxJS, HTTP & Production (Operators, 401 Refresh, State, SSR)', slug: '/frontend/05-angular-rxjs-http-and-production' },
+          { id: 'fe-06', title: '06. Browser, HTML, CSS & Web APIs (Render Path, Layout, Events, CORS)', slug: '/frontend/06-browser-html-css-and-web-apis' },
+          { id: 'fe-07', title: '07. Performance, Security & Accessibility (Web Vitals, Leaks, XSS, CSRF, ARIA)', slug: '/frontend/07-performance-security-and-accessibility' },
+          { id: 'fe-08', title: '08. Frontend Design & Production Scenarios (Typeahead, Grid, Offline, Pool)', slug: '/frontend/08-frontend-design-and-production-scenarios' },
+          { id: 'fe-09', title: '09. Frontend Interview Quick Reference (5-Minute Recall)', slug: '/frontend/quick-reference' },
+        ],
+      },
+    ],
+  },
 ];
 
 const DOMAIN_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   'core-java': Cpu,
   'spring-boot': Layers,
+  frontend: PanelsTopLeft,
   'system-design': Compass,
   'database-caching': Database,
   'java-dsa': Code2,
@@ -351,8 +379,8 @@ export default function ChecklistTracker() {
             </h2>
 
             <p className="text-sm text-obs-text-muted leading-relaxed">
-              Systematic revision checklist spanning 5 core technical pillars. Track your progress across
-              distributed concurrency, high-performance database design, modern Spring architectures, and LLD.
+              Systematic revision checklist spanning 6 core technical pillars. Track your progress across
+              distributed concurrency, database design, Spring architectures, LLD, and frontend engineering.
             </p>
           </div>
 

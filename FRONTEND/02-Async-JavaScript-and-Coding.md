@@ -375,7 +375,7 @@ console.log(await promiseAll([1, Promise.resolve(2), 3])); // [1, 2, 3]
 console.log(await promiseAll([])); // []
 ```
 
-**Debounce implementation.**
+**Debounce and throttle implementations.**
 
 ```javascript
 function debounce(callback, wait) {
@@ -386,9 +386,46 @@ function debounce(callback, wait) {
   };
 }
 
+function throttle(callback, wait) {
+  let lastRun = 0;
+  let trailingTimer = null;
+  let lastArgs = null;
+  let lastThis = null;
+
+  return function (...args) {
+    const now = Date.now();
+    const remaining = wait - (now - lastRun);
+    if (remaining <= 0) {
+      clearTimeout(trailingTimer);
+      trailingTimer = null;
+      lastRun = now;
+      callback.apply(this, args);
+    } else if (!trailingTimer) {
+      lastArgs = args;
+      lastThis = this;
+      trailingTimer = setTimeout(() => {
+        const argsToRun = lastArgs;
+        const contextToRun = lastThis;
+        lastRun = Date.now();
+        trailingTimer = null;
+        lastArgs = null;
+        lastThis = null;
+        callback.apply(contextToRun, argsToRun);
+      }, remaining);
+    } else {
+      lastArgs = args;
+      lastThis = this;
+    }
+  };
+}
+
 const onSearch = debounce(query => console.log('search', query), 300);
 onSearch('a'); onSearch('an'); onSearch('ang');
 // One call after 300 ms of silence: "search ang"
+
+const onScroll = throttle(y => console.log('scroll', y), 100);
+onScroll(10); onScroll(40); onScroll(90);
+// Fires immediately for 10, then trails with 90 after the 100 ms window.
 ```
 
 ```text

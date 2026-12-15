@@ -13,7 +13,7 @@ Angular interviews often move from “what is an Observable?” to race conditio
 - [Q3–Q4: higher-order operators and cancellation](#q3-how-do-map-and-its-higher-order-counterparts-differ)
 - [Q5–Q6: errors and HttpInterceptor chains](#q5-what-should-an-angular-service-do-with-errors)
 - [Q7–Q8: refresh-token races and state ownership](#q7-how-do-you-refresh-a-token-without-many-login-requests)
-- [Q9–Q10: production rendering, SSR, and testing](#q9-how-should-an-angular-feature-become-faster-without-breaking-correctness)
+- [Q9–Q12: production rendering, SSR, security, and testing](#q9-how-should-an-angular-feature-become-faster-without-breaking-correctness)
 
 ---
 
@@ -137,6 +137,15 @@ export class SessionStatus {
 | `concatMap` | One | Queues for after current completes | Strict sequential writes; a slow request builds backlog |
 | `exhaustMap` | One | Drops/ignores it | Prevent double submit; do not use for search where new intent matters |
 
+```mermaid
+flowchart TD
+    A["Outer event arrives while inner is active"] --> B{"Desired concurrency policy?"}
+    B -->|"Latest only, cancel prior"| C["switchMap (search, route detail)"]
+    B -->|"Run all in parallel"| D["mergeMap (independent fetches)"]
+    B -->|"Queue strictly in order"| E["concatMap (ordered writes)"]
+    B -->|"Ignore until current finishes"| F["exhaustMap (login, submit button)"]
+```
+
 ```text
 Input:      ----A--------B--------C-------->
 
@@ -247,6 +256,15 @@ function createSharedProfile(client: ProfileClient) {
 If the goal is to cache a profile for a whole session even after all subscribers leave, `refCount: true` is not that policy. Own a store with explicit refresh and invalidation instead of adapting a live stream with a generic operator and hoping it becomes a cache. Put the HTTP call in the shared factory; plain emissions before sharing run once per subscriber.
 
 **Deep mechanics.** A cold exchange invoked per subscription may make two requests if a shared stream hasn't been subscribed yet; `share` does not preload. If an `HttpClient` operation is an Observable object created outside a subscriber function, subscribing to it twice normally results in two requests as designed for cold HTTP. Moving creation into a shared factory changes the sharing boundary. Replaying stale data can be correct for a cached profile but incorrect for a rapidly changing price unless freshness and invalidation are defined. `shareReplay({ refCount: false })` can retain cached data longer, but document its lifetime and teardown policy. It may also keep an error cached, depending on RxJS version/config; error recovery should be explicit.
+
+**Combination operators at a glance.** When interviews move from flattening one stream to joining multiple streams, compare emission triggers and completion rules:
+
+| Operator | When it emits | Completes when | Common interview trap |
+|---|---|---|---|
+| `combineLatest([a$, b$])` | After every source emits at least once, then on any source update | All sources complete | Firing early or twice on startup when two synchronous inputs change |
+| `forkJoin([a$, b$])` | Once, with the final value of each source | All sources complete | Hanging forever if any source (like a `Subject`) never completes |
+| `withLatestFrom(b$)` | Only when the primary source emits (if `b$` has emitted once) | Primary source completes | Missing events if `b$` has not emitted before the first primary tick |
+| `zip([a$, b$])` | Pairwise 1-to-1 by index (`a1+b1`, `a2+b2`) | Any source completes with no remaining pair | Unbounded buffering if one source emits much faster than the other |
 
 **Trap and production consequence.** Don't multicast after a side-effecting emission has already started multiple times. Ensure the source is built once where intended. For a composed stream that writes on click, use `exhaustMap` or a submit-state guard if duplicate operation isn't acceptable, and design retries for execution concurrency. `observeOn`/`subscribeOn` control emissions relative to schedulers, not necessarily engine thread movement. A scheduler is not web-worker magic. Use deterministic tests with controlled Observables or virtual-time scheduling when verifying complex event rules, and validate real async behavior at integration seams.
 
@@ -371,6 +389,23 @@ bootstrapApplication(App, {
 
 **Deep mechanics.** `HttpRequest` immutability prevents one interceptor from unexpectedly changing another caller's request object. Functional interceptors are straightforward to test in isolation and avoid the service-vs-class interceptor setup mistakes. An interceptor can affect the response with operators on the returned Observable, but must return the modified stream; forgetting the return loses its effects. Header names and values must be valid. `withCredentials` has CORS and server-cookie implications and does not turn a cross-origin API into a secure authentication scheme.
 
+```mermaid
+sequenceDiagram
+    participant C as Component / Service
+    participant I1 as apiUrlInterceptor
+    participant I2 as authHeaderInterceptor
+    participant I3 as loggingInterceptor
+    participant B as Backend HTTP
+    C->>I1: HttpRequest (immutable)
+    I1->>I2: cloned req (/api/...)
+    I2->>I3: cloned req (+ Authorization)
+    I3->>B: HTTP over network
+    B-->>I3: HttpEvent / Response
+    I3-->>I2: tap / catchError
+    I2-->>I1: response Observable
+    I1-->>C: final emission
+```
+
 ```text
 Outbound: apiUrl -> authHeader -> logging -> backend
 Inbound:  logging -> authHeader -> apiUrl -> caller
@@ -425,6 +460,26 @@ function createSingleFlightRefresh({ refreshHttp, access }: RefreshDependencies)
 This factory is directly usable to back a service method. In production, give the refresh HTTP client a configuration that excludes the auth interceptor's normal retry path, so a failed refresh cannot re-enter the same interception loop. The shared `refreshing` promise gives parallel callers one request and one outcome.
 
 **The interceptor's control flow.**
+
+```mermaid
+sequenceDiagram
+    participant R1 as Request 1
+    participant R2 as Request 2
+    participant S as AuthSession (single-flight)
+    participant API as Auth Server
+    R1->>API: GET /orders (expired token)
+    R2->>API: GET /profile (expired token)
+    API-->>R1: 401 Unauthorized
+    API-->>R2: 401 Unauthorized
+    R1->>S: refresh() -> creates shared promise
+    R2->>S: refresh() -> awaits same promise
+    S->>API: POST /auth/refresh (bypassing auth retry)
+    API-->>S: 200 OK (new accessToken)
+    S-->>R1: resolves newToken
+    S-->>R2: resolves newToken
+    R1->>API: Retry GET /orders once (newToken)
+    R2->>API: Retry GET /profile once (newToken)
+```
 
 ```text
 business request -> Authorization: old token

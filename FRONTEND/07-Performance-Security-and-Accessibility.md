@@ -28,6 +28,14 @@ A production interview asks for evidence-led trade-offs. Use a symptom from real
 | INP | What happens from an interaction to the next paint? | Long JS task, slow event handler or render | Break main-thread work, reduce or optimize event/render work |
 | CLS | Does the page jump unexpectedly? | Unreserved image, late banner, font swap | Reserve intentional space, avoid injected layout shifts |
 
+```mermaid
+flowchart LR
+    A["User click or keydown"] --> B["Input delay (main thread busy?)"]
+    B --> C["Event handlers run"]
+    C --> D["Style, layout, paint"]
+    D --> E["Next frame presented (INP ends)"]
+```
+
 ```text
 User click at t0 -> input delay -> event handler -> work -> next paint
                                      |             |
@@ -188,6 +196,15 @@ GET /api/orders
 
 **30-second answer.** Cross-site scripting arises when attacker-controlled data is interpreted as executable content in a page's origin, letting markup or code act with that origin's privileges. Use text nodes and safe framework interpolation. Validate and normalize URLs, use a maintained context-aware HTML sanitizer only for permitted rich content, and add CSP as defense in depth. Do not patch a dangerous sink with a blacklist.
 
+```mermaid
+flowchart TD
+    A["Untrusted input string"] --> B{"Output sink type?"}
+    B -->|"Plain text"| C["textContent / framework interpolation -> safe literal text"]
+    B -->|"Link URL"| D["Parse URL + allow-list https/origin -> safe href"]
+    B -->|"Rich HTML needed"| E["Context-aware sanitizer (e.g. DOMPurify) + strict CSP"]
+    B -->|"Direct innerHTML"| F["XSS vulnerability: HTML/event handlers execute"]
+```
+
 ```text
 Attacker supplies text that looks like HTML with an event handler.
   |
@@ -234,6 +251,18 @@ link.href = destination ? destination.href : '/';
 ## Q7. How do CSRF, CORS, and authentication differ?
 
 **30-second answer.** Authentication verifies who the caller is. Authorization chooses what that identity may do. CORS defines which origins can make script-readable cross-origin browser requests. CSRF is an attack in which a browser is induced to send an unwanted request, commonly with automatically attached cookies. CORS does **not** prevent CSRF and a valid cross-origin read policy does not grant authorization. Protect cookie-authenticated mutations using an appropriate anti-CSRF design and server checks.
+
+```mermaid
+sequenceDiagram
+    participant E as Evil Origin (evil.example)
+    participant B as User Browser (holds bank cookie)
+    participant S as Bank API (bank.example)
+    E->>B: Submits hidden cross-site form / fetch POST
+    B->>S: POST /transfer (cookie attached automatically)
+    S->>S: Check CSRF token + Origin/SameSite
+    S-->>B: HTTP Response
+    Note over B,E: CORS blocks evil JS from reading the response,<br/>but CANNOT prevent the mutation without server CSRF checks!
+```
 
 ```text
 Page https://evil.example                  User's browser                      https://bank.example

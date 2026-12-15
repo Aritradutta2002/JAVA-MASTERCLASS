@@ -246,7 +246,7 @@ const FRONTEND_TAG_RULES: Array<{ pattern: RegExp; tags: string[] }> = [
   { pattern: /javascript|event loop|closure|prototype|promise|async.await/i, tags: ['javascript'] },
   { pattern: /typescript/i, tags: ['typescript'] },
   { pattern: /angular|rxjs|observable|change detection|zoneless/i, tags: ['angular', 'rxjs'] },
-  { pattern: /browser|css|dom|cors|web api|frontend/i, tags: ['frontend', 'browser'] },
+  { pattern: /browser|css|dom|cors|web api|performance|accessibility|design/i, tags: ['browser'] },
   { pattern: /core web vitals|\blcp\b|\binp\b|\bcls\b|bundle|rendering performance|performance/i, tags: ['performance'] },
   { pattern: /accessibility|\baria\b|keyboard navigation|focus management|web vitals/i, tags: ['accessibility'] },
   { pattern: /interview|question|mock|checklist/i, tags: ['interview'] },
