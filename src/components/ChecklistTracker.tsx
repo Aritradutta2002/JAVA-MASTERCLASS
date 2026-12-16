@@ -172,7 +172,7 @@ const CHECKLIST_DATA: ChecklistDomain[] = [
   },
   {
     domain: 'frontend',
-    title: 'Frontend Interview Masterclass (10 Chapters)',
+    title: 'Frontend Interview Masterclass (11 Chapters + Appendix)',
     groups: [
       {
         name: 'JavaScript, Async & TypeScript (Week 1)',
@@ -181,6 +181,7 @@ const CHECKLIST_DATA: ChecklistDomain[] = [
           { id: 'fe-01', title: '01. JavaScript Core & Runtime (Scope, Closures, this, Prototypes, ESM)', slug: '/frontend/01-javascript-core-and-runtime' },
           { id: 'fe-02', title: '02. Async JavaScript & Coding (Event Loop, Promises, Retry, Combinators)', slug: '/frontend/02-async-javascript-and-coding' },
           { id: 'fe-03', title: '03. TypeScript Type System (Narrowing, Generics, Conditionals, Variance)', slug: '/frontend/03-typescript-type-system' },
+          { id: 'fe-09', title: '09. JavaScript Question Bank (Hoisting, bind, Iterators, Clone, ESM/CJS)', slug: '/frontend/09-javascript-question-bank' },
         ],
       },
       {
@@ -188,10 +189,17 @@ const CHECKLIST_DATA: ChecklistDomain[] = [
         items: [
           { id: 'fe-04', title: '04. Angular Core & Reactivity (Standalone, DI, Signals, OnPush, Zoneless)', slug: '/frontend/04-angular-core-and-reactivity' },
           { id: 'fe-05', title: '05. Angular RxJS, HTTP & Production (Operators, 401 Refresh, State, SSR)', slug: '/frontend/05-angular-rxjs-http-and-production' },
+          { id: 'fe-10', title: '10. Angular Question Bank (Signals, Forms, Routing, Resources, SSR, Testing, CDK)', slug: '/frontend/10-angular-question-bank' },
           { id: 'fe-06', title: '06. Browser, HTML, CSS & Web APIs (Render Path, Layout, Events, CORS)', slug: '/frontend/06-browser-html-css-and-web-apis' },
           { id: 'fe-07', title: '07. Performance, Security & Accessibility (Web Vitals, Leaks, XSS, CSRF, ARIA)', slug: '/frontend/07-performance-security-and-accessibility' },
           { id: 'fe-08', title: '08. Frontend Design & Production Scenarios (Typeahead, Grid, Offline, Pool)', slug: '/frontend/08-frontend-design-and-production-scenarios' },
-          { id: 'fe-09', title: '09. Frontend Interview Quick Reference (5-Minute Recall)', slug: '/frontend/quick-reference' },
+          { id: 'fe-11', title: '11. Frontend Platform Question Bank (CSS, DOM, Workers, Real-time, CSP, Tests, Bundlers)', slug: '/frontend/11-frontend-platform-question-bank' },
+        ],
+      },
+      {
+        name: 'Appendix',
+        items: [
+          { id: 'fe-12', title: 'Appendix. Frontend Interview Quick Reference (5-Minute Recall)', slug: '/frontend/quick-reference' },
         ],
       },
     ],

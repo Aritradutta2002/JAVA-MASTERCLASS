@@ -174,16 +174,16 @@ push-back), production incident walkthroughs and system design solutions.
 
 ## Frontend Interview Masterclass
 
-A dedicated **3–4 years experience frontend interview track** with visual, in-depth answers, code walkthroughs, output drills, production scenarios, and interviewer follow-ups.
+A dedicated **3–4 years experience frontend interview track** with visual, in-depth answers, code walkthroughs, output drills, production scenarios, interviewer follow-ups — and **138 interview questions across 11 chapters** plus a quick-reference appendix.
 
 | Area | What you will master |
 |------|----------------------|
-| **JavaScript** | Runtime internals, closures, `this`, prototypes, event loop, promises, async coding |
+| **JavaScript** | Runtime internals, closures, `this`, prototypes, event loop, promises, async coding, plus a 20-question JS bank (hoisting, bind, descriptors, iterators, Map/WeakMap, clone, JSON, ESM/CJS) |
 | **TypeScript** | Type narrowing, generics, utility types, conditional types, variance, runtime boundaries |
-| **Angular** | Standalone APIs, signals, change detection, RxJS, HTTP, forms, routing, testing, production |
-| **Frontend** | Browser rendering, HTML/CSS, performance, security, accessibility, and design rounds |
+| **Angular** | Standalone APIs, signals, change detection, RxJS, HTTP, forms, routing, testing, production, plus a 20-question bank (signal I/O, resources, DI, SSR/hydration, dynamic views, CDK, XSRF, uploads, defer, migration) |
+| **Frontend** | Browser rendering, HTML/CSS, performance, security, accessibility, design rounds, plus a 20-question platform bank (layout/stacking, DOM/Fetch, observers, workers, service workers, realtime, CSP/auth, images/fonts, large lists, architecture, testing, Web Components, bundlers) |
 
-Start with the **[Frontend Master Index](FRONTEND/README.md)** or use the **[Frontend Quick Reference](FRONTEND/QUICK-REFERENCE.md)** for last-minute revision.
+Start with the **[Frontend Master Index](FRONTEND/README.md)** or use the **[Frontend Quick Reference](FRONTEND/QUICK-REFERENCE.md)** for last-minute revision. New chapters: **[09 · JavaScript Question Bank](FRONTEND/09-JavaScript-Question-Bank.md)**, **[10 · Angular Question Bank](FRONTEND/10-Angular-Question-Bank.md)**, and **[11 · Frontend Platform Question Bank](FRONTEND/11-Frontend-Platform-Question-Bank.md)**.
 
 ---
 

@@ -78,7 +78,15 @@ switchMap: one active inner   mergeMap: concurrent inners
 concatMap: queue inners       exhaustMap: ignore input while inner is active
 ```
 
-See [Angular core](./04-Angular-Core-and-Reactivity.md) and [RxJS/HTTP production](./05-Angular-RxJS-HTTP-and-Production.md).
+See [Angular core](./04-Angular-Core-and-Reactivity.md), [RxJS/HTTP production](./05-Angular-RxJS-HTTP-and-Production.md), and the [Angular question bank](./10-Angular-Question-Bank.md).
+
+### Question-bank recall shortcuts
+
+| Question bank | Must-recall rules |
+|---|---|
+| [JavaScript bank](./09-JavaScript-Question-Bank.md) | Function declarations hoist with initialization, `let`/`const` TDZ; objects pass reference-of-value; `bind` fixes `this` and partial args; arrows capture lexical `this`/`arguments`; prototypes are delegation chains; `Map`/`WeakMap` keys use identity/SameValueZero; `structuredClone` handles cycles but not functions/classes; ESM is static/live bindings vs CJS runtime |
+| [Angular bank](./10-Angular-Question-Bank.md) | Components own views, directives attach behavior, pipes transform display; `ng-template` inert vs `ng-container` no DOM vs `ng-content` projection; `input()` read-only, `output()` event, `model()` two-way; `effect` side effects with `onCleanup` vs `computed` derivation vs `afterRenderEffect` DOM phases; `resource` params abort stale loads; `httpResource` reads not mutations; `CanMatch` skips routes vs `CanActivate` blocks matched route; `DestroyRef`/`takeUntilDestroyed` own teardown; hydration requires deterministic SSR; `@defer` needs stable placeholder layout; `withXhr()` only for upload progress |
+| [Frontend platform bank](./11-Frontend-Platform-Question-Bank.md) | Positioned/containing-block + stacking context rules; composer-friendly transforms/opacity + `prefers-reduced-motion`; batch DOM reads then writes; `fetch` rejects only network/abort, check `response.ok`; observers replace scroll/layout polling; workers use structured clone/transferables; SW cache versioning + update UX + never cache private APIs casually; SPA deep links need server rewrite + focus/scroll management; WebSocket bidirectional/SSE one-way; session cookies/BFF + HttpOnly/SameSite + CSRF; LCP hero eager/high priority, reserve dimensions for CLS; virtualize huge lists with a11y; CSP/Trusted Types/sandbox/COOP-COEP/CORP/Permissions-Policy are layered; test pyramid + real-browser critical journeys; Web Components need forms/a11y/SSR planning; tree shaking needs static ESM/no side effects; hash assets + short-cache HTML + source-map/budget discipline |
 
 ## Browser and platform
 
@@ -132,5 +140,7 @@ Open the [typeahead](./08-Frontend-Design-and-Production-Scenarios.md#q2-how-do-
 
 ## Final 60-second self-check
 
-Say one sentence for each: **closure**, **microtask before the next task**, **TDZ**, **structural typing**, **discriminated union**, **signals vs RxJS**, **switchMap vs exhaustMap**, **DI scope**, **OnPush notification**, **LCP**, **INP vs CLS**, **CORS vs CSRF**, **safe XSS output**, **keyboard focus in a dialog**. If a sentence is vague, reopen the deep answer and redraw its mechanism.
+Say one sentence for each: **closure**, **microtask before the next task**, **TDZ**, **structural typing**, **discriminated union**, **signals vs RxJS**, **switchMap vs exhaustMap**, **DI scope**, **OnPush notification**, **resource/httpResource vs RxJS**, **LCP**, **INP vs CLS**, **CORS vs CSRF**, **CSP + Trusted Types**, **cookie session/BFF vs bearer tokens**, **safe XSS output**, **keyboard focus in a dialog**, **stacking context**, **layout thrashing**, **service worker update safety**, **virtualized-list accessibility**, **Web Worker transferables**, and **tree shaking/code splitting**. If a sentence is vague, reopen the deep answer and redraw its mechanism.
+
+Go deeper by topic: [JavaScript bank](./09-JavaScript-Question-Bank.md) · [Angular bank](./10-Angular-Question-Bank.md) · [Platform bank](./11-Frontend-Platform-Question-Bank.md) · [Master index](./README.md).
 
