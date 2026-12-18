@@ -1,0 +1,1850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1230">
+<title>AETHERIS — Orbital Command</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%230A1230%22 stroke=%22%234CC9FF%22 stroke-width=%222%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%224%22 fill=%22%234CC9FF%22/%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%2213%22 ry=%225%22 fill=%22none%22 stroke=%22%235B8CFF%22 stroke-width=%221.6%22 transform=%22rotate(-24 16 16)%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0A1230; --panel:rgba(22,36,90,.55); --panel-solid:#16245A; --panel-2:rgba(14,24,64,.62);
+  --cyan:#4CC9FF; --blue:#5B8CFF; --text:#E8F0FF; --muted:rgba(232,240,255,.64); --faint:rgba(232,240,255,.38);
+  --line:rgba(140,180,255,.18); --line-2:rgba(140,180,255,.30); --amber:#FFB454; --green:#4CE0B3; --red:#FF6B81;
+  --radius:16px; --gap:12px; --pad:14px; --header-h:56px; --bottom-h:54px; --rail-w:52px;
+  --blur:blur(16px) saturate(130%); --shadow:0 0 0 1px rgba(0,0,0,.2), 0 10px 30px rgba(2,6,24,.45), 0 0 26px rgba(76,201,255,.06);
+  --num:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--text); overflow:hidden;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:13px; line-height:1.4;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+}
+body::before{ /* deep-space base gradient beneath the transparent canvas */
+  content:""; position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(120% 90% at 50% 42%, #12225a 0%, #0b1640 38%, #070d24 72%, #04081a 100%);
+}
+h1,h2,h3,h4{margin:0; font-family:"Poppins",system-ui,sans-serif; font-weight:600; letter-spacing:.005em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan); outline-offset:2px; border-radius:8px}
+input{font:inherit;color:inherit}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+.i{display:inline-block;flex:none;vertical-align:middle}
+
+/* ---------- Stage ---------- */
+#stage{position:fixed; inset:0; z-index:1}
+#stage canvas{display:block; width:100%; height:100%; outline:none; cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#labels{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:2}
+#vignette{position:fixed; inset:0; z-index:3; pointer-events:none;
+  background:radial-gradient(115% 100% at 50% 50%, transparent 52%, rgba(4,8,26,.55) 100%);}
+
+/* ---------- Glass primitives ---------- */
+.glass{
+  background:linear-gradient(180deg, rgba(34,56,128,.34), rgba(22,36,90,.24)), var(--panel);
+  -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
+  border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+}
+.panel{position:relative}
+.panel::before{ /* 1px inner highlight */
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.10), transparent 26%);
+  -webkit-mask:linear-gradient(#000,#000) content-box, linear-gradient(#000,#000); -webkit-mask-composite:xor; mask-composite:exclude; padding:1px;
+}
+
+/* ---------- Header ---------- */
+#top{position:fixed; z-index:10; top:10px; left:10px; right:10px; height:var(--header-h);
+  display:flex; align-items:center; gap:16px; padding:0 10px 0 12px; overflow:hidden}
+.brand{display:flex; align-items:center; gap:10px; min-width:0; flex:none}
+.brand .mark{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;
+  background:radial-gradient(circle at 35% 30%, rgba(76,201,255,.35), rgba(91,140,255,.12) 60%, transparent 75%);
+  border:1px solid var(--line-2); box-shadow:0 0 18px rgba(76,201,255,.28), inset 0 0 12px rgba(76,201,255,.18)}
+.brand .word{display:flex; flex-direction:column; line-height:1}
+.brand .word h1{font-size:19px; font-weight:700; letter-spacing:.16em; white-space:nowrap}
+.brand .word small{font-size:10.5px; letter-spacing:.12em; color:var(--muted); white-space:nowrap; margin-top:4px}
+.sector{display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:rgba(10,18,48,.45);
+  border:1px solid var(--line); white-space:nowrap; font-size:12px; min-width:0; flex:0 1 auto; overflow:hidden}
+.sector b{font-family:"Poppins",sans-serif; font-weight:500; letter-spacing:.08em; color:var(--cyan)}
+.sector .slash{color:var(--cyan); opacity:.7; letter-spacing:.02em; font-weight:600}
+.sector .sep{width:3px;height:3px;border-radius:50%;background:var(--faint);flex:none}
+.sector .dim{color:var(--muted)}
+.hspacer{flex:1 1 auto; min-width:0}
+.hstat{display:flex; align-items:center; gap:7px; font-size:12px; white-space:nowrap; flex:none}
+.hstat .lbl{color:var(--muted)}
+.hstat .val{font-weight:600}
+.livedot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(76,201,255,.6);animation:ping 2.2s ease-out infinite;flex:none}
+.livedot.amber{background:var(--amber)} .livedot.green{background:var(--green)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(76,201,255,.55)}80%,100%{box-shadow:0 0 0 9px rgba(76,201,255,0)}}
+.mdot{width:14px;height:2px;border-radius:1px;background:var(--faint);flex:none}
+.tele{display:flex; align-items:center; gap:10px; padding:6px 12px; border-radius:12px; background:rgba(10,18,48,.45); border:1px solid var(--line); flex:none}
+.tele .tnum{font-weight:600; font-size:13px; min-width:78px; text-align:center}
+.tele .date{color:var(--muted); font-size:11.5px; white-space:nowrap}
+.meter{display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:12px; background:rgba(10,18,48,.45); border:1px solid var(--line); flex:none}
+.meter .track{width:52px; height:4px; border-radius:2px; background:rgba(232,240,255,.15); overflow:hidden}
+.meter .track i{display:block; height:100%; width:98%; border-radius:2px; background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.hbtn{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;position:relative;background:rgba(10,18,48,.45);border:1px solid var(--line);transition:border-color .2s, background .2s, box-shadow .2s}
+.hbtn:hover{border-color:var(--line-2); background:rgba(34,56,128,.4); box-shadow:0 0 16px rgba(76,201,255,.18)}
+.hbtn .badge{position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--amber); color:#1a1205; font-size:10px; font-weight:700; display:grid; place-items:center; border:2px solid #0c1638}
+.avatar{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;letter-spacing:.04em;
+  background:linear-gradient(140deg,#4CC9FF,#5B8CFF 60%,#8a6cff); color:#06123a; border:2px solid rgba(232,240,255,.25); box-shadow:0 0 14px rgba(91,140,255,.4)}
+#top .brand small.hide-sm{display:block}
+
+/* ---------- Left icon rail (layer toggles) ---------- */
+#rail{position:fixed; z-index:11; left:10px; top:calc(10px + var(--header-h) + var(--gap)); width:var(--rail-w);
+  display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0; }
+.layer{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;position:relative;color:var(--muted); transition:color .2s, background .2s, box-shadow .2s}
+.layer:hover{color:var(--text); background:rgba(91,140,255,.14)}
+.layer.on{color:var(--cyan); background:rgba(76,201,255,.14); box-shadow:inset 0 0 0 1px rgba(76,201,255,.35), 0 0 14px rgba(76,201,255,.2)}
+.layer.on::after{content:""; position:absolute; left:-8px; top:11px; width:2px; height:16px; border-radius:1px; background:var(--cyan); box-shadow:0 0 8px var(--cyan)}
+.rail-sep{width:22px; height:1px; background:var(--line); margin:3px 0}
+.layer .tip{position:absolute; left:46px; top:50%; transform:translateY(-50%) translateX(-4px); white-space:nowrap; padding:5px 9px; border-radius:8px;
+  background:rgba(12,22,56,.92); border:1px solid var(--line-2); font-size:11.5px; color:var(--text); opacity:0; pointer-events:none; transition:opacity .15s, transform .15s; z-index:20}
+.layer:hover .tip, .layer:focus-visible .tip{opacity:1; transform:translateY(-50%) translateX(0)}
+.rail-count{font-size:10px; color:var(--faint); margin-top:2px; letter-spacing:.06em}
+
+/* ---------- Side columns ---------- */
+.col{position:fixed; z-index:9; top:calc(10px + var(--header-h) + var(--gap)); bottom:calc(10px + var(--bottom-h) + var(--gap));
+  display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow:hidden; padding:2px; margin:-2px}
+#left{left:calc(10px + var(--rail-w) + var(--gap)); width:clamp(252px, 19.5vw, 300px)}
+#right{right:10px; width:clamp(272px, 22vw, 340px)}
+.col .scroll{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:var(--gap); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(140,180,255,.25) transparent}
+.col .scroll::-webkit-scrollbar{width:4px}
+.col .scroll::-webkit-scrollbar-thumb{background:rgba(140,180,255,.25); border-radius:2px}
+.col .scroll::-webkit-scrollbar-track{background:transparent}
+.col .scroll:not(.at-end), .flights:not(.at-end){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
+
+.card{padding:var(--pad); overflow:hidden; flex:none}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; min-width:0}
+.card-h h3{font-size:13px; font-weight:600; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.card-h .sub{font-size:11px; color:var(--muted); white-space:nowrap}
+.pill{font-size:10.5px; padding:3px 8px; border-radius:999px; background:rgba(76,201,255,.12); color:var(--cyan); border:1px solid rgba(76,201,255,.28); white-space:nowrap; flex:none}
+.pill.amber{background:rgba(255,180,84,.12); color:var(--amber); border-color:rgba(255,180,84,.3)}
+.pill.green{background:rgba(76,224,179,.12); color:var(--green); border-color:rgba(76,224,179,.3)}
+.pill.muted{background:rgba(232,240,255,.08); color:var(--muted); border-color:var(--line)}
+
+/* Mission card */
+.mission-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.mission-top .t{font-family:"Poppins",sans-serif; font-weight:600; font-size:15px; line-height:1.2}
+.mission-top .d{font-size:11.5px; color:var(--muted); margin-top:3px}
+.meta-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:12px}
+.meta{background:rgba(10,18,48,.42); border:1px solid var(--line); border-radius:11px; padding:8px 8px 7px; min-width:0}
+.meta b{display:block; font-size:20px; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums}
+.meta span{display:block; font-size:10.5px; color:var(--muted); margin-top:2px; white-space:nowrap}
+.meta.cy{background:linear-gradient(180deg,rgba(76,201,255,.16),rgba(10,18,48,.42)); border-color:rgba(76,201,255,.3)}
+.meta.cy b{color:var(--cyan)}
+.meta.bl b{color:#9DB6FF}
+.meta.gr b{color:var(--green)}
+.progress{height:4px; border-radius:2px; background:rgba(232,240,255,.12); margin-top:12px; overflow:hidden}
+.progress i{display:block; height:100%; width:0%; border-radius:2px; background:linear-gradient(90deg,var(--blue),var(--cyan)); transition:width .8s ease}
+.mission-foot{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:6px}
+.mission-foot b{color:var(--text); font-weight:600}
+
+/* AI assistant */
+.ai-head{display:flex; gap:10px; align-items:flex-start}
+.ai-orb{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%, rgba(76,201,255,.45), rgba(91,140,255,.18) 60%, transparent 80%); border:1px solid rgba(76,201,255,.35); box-shadow:0 0 16px rgba(76,201,255,.22)}
+.ai-head .t{font-family:"Poppins",sans-serif; font-weight:600; font-size:13px; display:flex; align-items:center; gap:7px}
+.ai-head .t .pill{font-size:10px; padding:2px 7px}
+.ai-msg{margin:10px 0 0; padding:10px 11px; border-radius:12px 12px 12px 4px; background:rgba(10,18,48,.5); border:1px solid var(--line); font-size:12px; line-height:1.5; color:#D6E3FF; min-height:56px}
+.ai-msg b{color:var(--cyan); font-weight:600}
+.ai-msg.swap{animation:msgIn .35s ease}
+@keyframes msgIn{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+.ai-act{display:flex; align-items:center; justify-content:space-between; margin-top:10px; gap:8px}
+.ai-dots{display:inline-flex; gap:3px; align-items:center}
+.ai-dots i{width:4px;height:4px;border-radius:50%;background:var(--cyan);opacity:.35;animation:dot 1.2s infinite}
+.ai-dots i:nth-child(2){animation-delay:.2s}.ai-dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.btn{display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:10px; border:1px solid var(--line-2); background:rgba(34,56,128,.36); font-size:11.5px; font-weight:500; white-space:nowrap; transition:background .2s, border-color .2s, box-shadow .2s}
+.btn:hover{background:rgba(76,201,255,.16); border-color:rgba(76,201,255,.5); box-shadow:0 0 14px rgba(76,201,255,.18)}
+.btn.pri{background:linear-gradient(180deg, rgba(76,201,255,.28), rgba(91,140,255,.2)); border-color:rgba(76,201,255,.55); color:#EAF7FF}
+
+/* Search */
+.search{display:flex; align-items:center; gap:8px; padding:0 10px; height:40px; flex:none}
+.search input{flex:1; min-width:0; background:none; border:0; outline:none; font-size:12.5px; height:100%}
+.search input::placeholder{color:var(--faint)}
+.search kbd{font-family:"Inter",sans-serif; font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 5px}
+.search-results{display:flex; flex-direction:column; gap:2px; margin-top:6px; max-height:132px; overflow-y:auto; scrollbar-width:none}
+.search-results::-webkit-scrollbar{display:none}
+.sres{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:9px; font-size:12px; text-align:left; width:100%; transition:background .15s}
+.sres:hover,.sres:focus-visible{background:rgba(76,201,255,.12)}
+.sres .k{font-size:10.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
+.sres .flag{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(76,201,255,.14);color:var(--cyan);flex:none}
+.sres-empty{font-size:11.5px; color:var(--muted); padding:6px 8px}
+
+/* Nav */
+.nav{display:flex; flex-direction:column; gap:4px; padding:6px}
+.nav-item{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:11px; font-size:12.5px; font-weight:500; color:var(--muted); text-align:left; transition:background .2s, color .2s, box-shadow .2s; position:relative}
+.nav-item:hover{color:var(--text); background:rgba(91,140,255,.10)}
+.nav-item.active{color:var(--text); background:linear-gradient(90deg, rgba(76,201,255,.2), rgba(91,140,255,.08)); box-shadow:inset 0 0 0 1px rgba(76,201,255,.32)}
+.nav-item.active::before{content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px; border-radius:2px; background:var(--cyan); box-shadow:0 0 8px var(--cyan)}
+.nav-item .i{color:var(--cyan)}
+.nav-item .n{margin-left:auto; font-size:11px; color:var(--muted)}
+
+/* ---------- Right column ---------- */
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:none}
+.stat{padding:11px 12px 10px; min-width:0}
+.stat .lbl{font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stat .vrow{display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-top:4px}
+.stat .v{font-size:21px; font-weight:700; line-height:1.05; white-space:nowrap}
+.stat .v small{font-size:11px; font-weight:500; color:var(--muted); margin-left:2px}
+.trend{display:inline-flex; align-items:center; gap:2px; font-size:11px; font-weight:600; white-space:nowrap; flex:none}
+.trend.up{color:var(--green)} .trend.down{color:var(--amber)} .trend.flat{color:var(--muted)}
+.gauge-card{padding:12px var(--pad) 14px}
+.gauges{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.gauge{display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0}
+.ring{position:relative; width:100%; max-width:86px; aspect-ratio:1}
+.ring svg{width:100%; height:100%; display:block; overflow:visible}
+.ring .trk{fill:none; stroke:rgba(140,180,255,.16); stroke-width:7}
+.ring .arc{fill:none; stroke-width:7; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; transition:stroke-dashoffset 1s cubic-bezier(.3,.7,.3,1)}
+.ring .mid{position:absolute; inset:0; display:grid; place-items:center; text-align:center}
+.ring .rv{font-size:16px; font-weight:700; line-height:1}
+.ring .rv small{font-size:10px; font-weight:500; color:var(--muted)}
+.gauge .gl{font-size:10.5px; color:var(--muted); text-align:center; line-height:1.25; min-height:26px; display:flex; align-items:center}
+.flights-card{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding-bottom:8px}
+.flights{display:flex; flex-direction:column; gap:3px; min-height:0; overflow-y:auto; flex:1 1 auto; scrollbar-width:thin; scrollbar-color:rgba(140,180,255,.25) transparent; margin-right:-4px; padding-right:4px}
+.flights::-webkit-scrollbar{width:4px}
+.flights::-webkit-scrollbar-thumb{background:rgba(140,180,255,.25); border-radius:2px}
+.flight{display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:9px; padding:7px 8px; border-radius:11px; text-align:left; width:100%; transition:background .15s, box-shadow .15s; border:1px solid transparent}
+.flight:hover{background:rgba(91,140,255,.10)}
+.flight.sel{background:rgba(76,201,255,.13); border-color:rgba(76,201,255,.4); box-shadow:0 0 16px rgba(76,201,255,.12)}
+.flight .fi{width:24px;height:24px;border-radius:8px;background:rgba(76,201,255,.14);display:grid;place-items:center;color:var(--cyan)}
+.flight .fr{min-width:0}
+.flight .fn{display:block; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.flight .fp{display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.flight .fmeta{text-align:right; flex:none}
+.flight .fpr{font-size:12px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums}
+.flight .fst{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); white-space:nowrap}
+.flight .fst i{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block}
+.flight .fst.warn i{background:var(--amber)}
+.flight .fst.delay i{background:var(--red)}
+.flights-note{font-size:11px; color:var(--muted); padding:8px 2px 10px; text-align:center; flex:none; min-height:22px; position:relative; background:linear-gradient(180deg, transparent, rgba(11,19,48,.0) 0); border-top:1px solid var(--line); margin-top:2px}
+
+/* ---------- Bottom timeline ---------- */
+#bottom{position:fixed; z-index:10; left:10px; right:10px; bottom:10px; height:var(--bottom-h);
+  display:flex; align-items:center; gap:10px; padding:0 10px; overflow:hidden}
+.tctl{display:flex; align-items:center; gap:4px; flex:none}
+.tbtn{width:32px; height:32px; border-radius:10px; display:grid; place-items:center; color:var(--muted); transition:background .2s, color .2s, box-shadow .2s}
+.tbtn:hover{color:var(--text); background:rgba(91,140,255,.16)}
+.tbtn.play{width:36px; height:36px; border-radius:50%; color:#06123a; background:linear-gradient(140deg,var(--cyan),var(--blue)); box-shadow:0 0 18px rgba(76,201,255,.4)}
+.tbtn.play:hover{filter:brightness(1.08)}
+.tbtn.primary{width:34px; height:34px; border-radius:11px; color:var(--cyan); background:rgba(76,201,255,.14); box-shadow:inset 0 0 0 1px rgba(76,201,255,.35)}
+.tbtn.on{color:var(--cyan); background:rgba(76,201,255,.14)}
+.tsep{width:1px; height:22px; background:var(--line); flex:none; margin:0 2px}
+.tlabel{font-size:10.5px; color:var(--muted); white-space:nowrap; flex:none}
+.clock-badge{display:flex; align-items:center; gap:7px; padding:5px 9px; border-radius:10px; background:rgba(10,18,48,.5); border:1px solid var(--line); flex:none; white-space:nowrap; font-size:11.5px}
+.clock-badge b{color:var(--cyan); font-weight:600}
+.speeds{display:flex; align-items:center; gap:2px; padding:3px; border-radius:11px; background:rgba(10,18,48,.5); border:1px solid var(--line); flex:none}
+.sp{font-size:10.5px; font-weight:600; padding:4px 6px; border-radius:8px; color:var(--muted); white-space:nowrap; transition:background .2s,color .2s}
+.sp:hover{color:var(--text)}
+.sp.on{color:#06123a; background:var(--cyan); box-shadow:0 0 12px rgba(76,201,255,.35)}
+.scrub-wrap{flex:1 1 auto; min-width:90px; display:flex; align-items:center; gap:10px; padding:0 6px}
+.scrub{position:relative; flex:1; height:22px; cursor:pointer; touch-action:none; min-width:60px}
+.scrub .rail-line{position:absolute; left:0; right:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; background:rgba(140,180,255,.18)}
+.scrub .fill{position:absolute; left:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; background:linear-gradient(90deg, rgba(91,140,255,.45), var(--cyan)); width:50%}
+.scrub .tick{position:absolute; top:50%; width:1px; height:10px; margin-top:-5px; background:rgba(140,180,255,.25)}
+.scrub .tick.major{height:14px; margin-top:-7px; background:rgba(140,180,255,.42)}
+.scrub .zero{position:absolute; top:50%; width:2px; height:16px; margin-top:-8px; background:rgba(232,240,255,.55); border-radius:1px}
+.scrub .handle{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#0c1638; border:2px solid var(--cyan);
+  box-shadow:0 0 0 4px rgba(76,201,255,.18), 0 0 14px rgba(76,201,255,.6); left:50%; transition:left .08s linear}
+.scrub:hover .handle{box-shadow:0 0 0 5px rgba(76,201,255,.22), 0 0 18px rgba(76,201,255,.85)}
+.scrub-scale{display:flex; justify-content:space-between; font-size:10px; color:var(--faint); white-space:nowrap; flex:none; width:64px; text-align:center}
+.scrub-scale b{color:var(--text); font-weight:600; font-size:10.5px}
+.zoomctl{display:flex; align-items:center; gap:4px; flex:none}
+.zlvl{font-size:10.5px; color:var(--muted); min-width:30px; text-align:center}
+
+/* ---------- Map labels ---------- */
+.city-label{position:absolute; left:0; top:0; pointer-events:auto; display:flex; align-items:center; gap:6px; padding:3px 8px 3px 6px; border-radius:999px;
+  background:rgba(10,18,48,.62); border:1px solid rgba(140,180,255,.25); font-size:11px; font-weight:500; white-space:nowrap; color:var(--text);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); transform:translate(-50%,-50%); transition:border-color .2s, background .2s, box-shadow .2s; will-change:transform,opacity}
+.city-label:hover,.city-label.sel{border-color:rgba(76,201,255,.7); background:rgba(22,36,90,.85); box-shadow:0 0 16px rgba(76,201,255,.35)}
+.city-label.sel .cd{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+#navDots{display:none; position:fixed; z-index:8; left:50%; transform:translateX(-50%); bottom:calc(var(--bottom-h) + 14px); gap:6px; padding:4px 8px; border-radius:999px}
+#navDots button{width:8px; height:8px; border-radius:50%; border:0; padding:0; background:rgba(232,240,255,.3); cursor:pointer}
+#navDots button[aria-current="true"]{background:var(--cyan); box-shadow:0 0 8px var(--cyan)}
+.city-label .cd{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); flex:none}
+.city-label .cc{margin-left:2px; font-size:10.5px; font-weight:700; color:var(--cyan); font-variant-numeric:tabular-nums}
+.city-label.orbit .cd{background:var(--amber); box-shadow:0 0 8px var(--amber)}
+.city-label .grad{opacity:.55; margin-left:1px; font-size:10px}
+.city-label .tag{font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.city-label.dim{opacity:.42!important}
+
+/* ---------- Drawers & mobile ---------- */
+#scrim{position:fixed; inset:0; z-index:14; background:rgba(4,8,26,.55); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .25s}
+body.drawer-left #scrim, body.drawer-right #scrim{opacity:1; pointer-events:auto}
+#drawer-btns{display:none}
+#closeLeft,#closeRight{display:none}
+#openRight{display:none}
+
+@media (max-width:1180px){
+  #top{gap:10px}
+  .hide-md{display:none!important}
+  .brand .word small{display:none}
+}
+@media (max-width:1020px){
+  :root{--bottom-h:58px}
+  #drawer-btns{display:flex; gap:6px; flex:none}
+  #left,#right{top:calc(10px + var(--header-h) + var(--gap)); bottom:calc(10px + var(--bottom-h) + var(--gap)); width:min(320px, 86vw); z-index:15;
+    transition:transform .28s cubic-bezier(.3,.7,.3,1); background:linear-gradient(180deg, rgba(18,30,74,.92), rgba(11,19,48,.94)); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+    border:1px solid var(--line-2); border-radius:var(--radius); padding:10px; box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  #left{left:10px; transform:translateX(calc(-100% - 20px))}
+  #right{right:10px; transform:translateX(calc(100% + 20px))}
+  body.drawer-left #left{transform:none}
+  body.drawer-right #right{transform:none}
+  #left .col-inner,#right .col-inner{display:flex; flex-direction:column; gap:var(--gap); min-height:0; height:100%}
+  #rail{left:10px; top:calc(10px + var(--header-h) + var(--gap)); width:var(--rail-w)}
+  #closeLeft,#closeRight{display:grid}
+  #openRight{display:grid}
+  #navDots{display:none}
+  #top .sector{display:none}
+  .tele .date{display:none}
+  .scrub-scale{display:none}
+}
+@media (max-width:720px){
+  :root{--header-h:52px; --bottom-h:104px; --gap:8px; --pad:12px}
+  #top{left:8px; right:8px; top:8px; gap:4px; padding:0 6px}
+  .hbtn{width:30px; height:30px}
+  .hbtn svg{width:16px; height:16px}
+  .tele{padding:4px 5px}
+  .tele .livedot{display:none}
+  .tele .tnum{min-width:44px; font-size:10px; letter-spacing:.02em}
+  .brand .mark{width:28px; height:28px}
+  .brand{gap:6px}
+  .brand .word h1{font-size:12.5px; letter-spacing:.08em}
+  #avatarBtn{display:none}
+  .hstat .lbl,.tele .date,.meter,.hide-sm,.sector{display:none!important}
+  .hstat.gap{display:none}
+  #notifPanel,#profilePanel{top:calc(8px + var(--header-h) + var(--gap))!important; right:8px!important; left:8px!important; width:auto!important}
+  #rail{display:none}
+  #navDots{display:flex}
+  #left{left:8px; top:calc(8px + var(--header-h) + var(--gap)); bottom:calc(8px + var(--bottom-h) + var(--gap)); width:min(320px, 88vw)}
+  #right{right:8px; left:auto; top:calc(8px + var(--header-h) + var(--gap)); bottom:calc(8px + var(--bottom-h) + var(--gap)); width:min(340px, 88vw)}
+  #bottom{left:8px; right:8px; bottom:8px; height:var(--bottom-h); flex-wrap:wrap; align-content:center; padding:6px 8px; gap:6px; row-gap:6px}
+  #bottom .tsep{display:none}
+  .scrub-wrap{order:5; flex-basis:100%; padding:0 2px}
+  .zoomctl{order:4; margin-left:auto}
+  .speeds{gap:0}
+  .sp{padding:4px 5px; font-size:10px}
+  .clock-badge .since{display:none}
+  .tlabel{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  #vignette{display:none}
+}
+@media (max-width:350px){
+  .brand .word{display:none}
+  .brand{gap:0}
+}
+@media (max-height:740px){
+  :root{--gap:10px; --pad:12px}
+  .card{padding:11px 12px}
+  .stat{padding:9px 11px 8px}
+  .stat .v{font-size:19px}
+  .meta b{font-size:18px}
+  .mission-top .t{font-size:14px}
+  .ring{max-width:74px}
+  .search{height:36px}
+  .flight{padding:5px 7px}
+  .ai-msg{min-height:44px; padding:8px 10px; font-size:11.5px}
+}
+
+/* ---------- Loading & error ---------- */
+#loader{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; padding:24px;
+  background:radial-gradient(80% 70% at 50% 45%, #101d4c 0%, #070d24 70%); transition:opacity .6s ease, visibility .6s}
+#loader.done{opacity:0; visibility:hidden}
+.loader-orb{position:relative; width:96px; height:96px; display:grid; place-items:center}
+.loader-orb svg{position:absolute; inset:0; width:100%; height:100%; animation:spin 2.6s linear infinite}
+.loader-orb .ring2{animation:spin 1.8s linear infinite reverse}
+.loader-orb .core{width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #dff6ff, #4CC9FF 45%, #2a58d8 80%); box-shadow:0 0 28px rgba(76,201,255,.7)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader h2{font-size:17px; letter-spacing:.26em; font-weight:600}
+#loader p{margin:0; font-size:12px; color:var(--muted); min-height:18px}
+.lbar{width:min(300px,70vw); height:4px; border-radius:2px; background:rgba(232,240,255,.12); overflow:hidden}
+.lbar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--blue),var(--cyan)); transition:width .25s ease}
+#loader.error .loader-orb{display:none}
+#loader.error h2{color:var(--amber); letter-spacing:.12em}
+#loader.error .lbar{display:none}
+#loader.error p{color:#FFD9A8; max-width:520px; line-height:1.6}
+#retryBtn{display:none; margin-top:4px}
+#loader.error #retryBtn{display:inline-flex}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Layer stack -->
+<div id="stage" aria-label="Interactive 3D globe"></div>
+<div id="labels" aria-live="off"></div>
+<div id="vignette"></div>
+
+<!-- Header -->
+<header id="top" class="glass">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" fill="#4CC9FF"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#4CC9FF" stroke-width="1.4" transform="rotate(-24 12 12)"/><circle cx="20.2" cy="7.2" r="1.5" fill="#E8F0FF"/></svg>
+    </span>
+    <div class="word"><h1>AETHERIS</h1><small class="hide-sm">Orbital Logistics OS</small></div>
+  </div>
+  <div class="sector" title="Active sector">
+    <span class="dim">Sector</span><span class="slash">//</span><b>Global Grid</b>
+  </div>
+  <div class="hspacer"></div>
+  <div class="hstat hide-md" title="Fleet telemetry is live">
+    <span class="livedot"></span><span class="val">Live telemetry</span>
+  </div>
+  <span class="mdot hide-md"></span>
+  <div class="hstat gap" title="Satellite link quality">
+    <svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4CC9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r="1" fill="#4CC9FF" stroke="none"/></svg>
+    <span class="lbl">Sat-link</span><span class="val" id="satLink">98%</span>
+  </div>
+  <span class="mdot hide-md"></span>
+  <div class="tele" aria-label="Live UTC clock">
+    <span class="livedot"></span>
+    <b class="tnum" id="utcClock">--:--:--</b>
+    <span class="date hide-sm" id="utcDate">UTC</span>
+  </div>
+  <div class="meter" title="Constellation health">
+    <svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B8CFF" stroke-width="2" stroke-linecap="round"><rect x="4" y="7" width="16" height="11" rx="2.5"/><path d="M8 7V5.5M16 7V5.5"/><path d="M8 12h8" opacity=".6"/></svg>
+    <span class="track"><i id="netMeter"></i></span>
+  </div>
+  <button class="hbtn" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel">
+    <svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8F0FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.6 2H4.4L6 16Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
+    <span class="badge" id="notifBadge">3</span>
+  </button>
+  <div class="hbtn" id="drawer-btns">
+    <button class="tbtn" id="openLeft" aria-label="Open mission panel" aria-expanded="false" aria-controls="left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8F0FF" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  </div>
+  <button class="hbtn" id="openRight" aria-label="Open stats panel" aria-expanded="false" aria-controls="right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8F0FF" stroke-width="1.8" stroke-linecap="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></button>
+  <button class="avatar" id="avatarBtn" aria-label="Commander profile" aria-haspopup="true" aria-expanded="false" aria-controls="profilePanel">AR</button>
+</header>
+
+<!-- Notifications popover -->
+<div id="notifPanel" class="glass panel" role="dialog" aria-label="Notifications" hidden style="position:fixed; z-index:30; top:76px; right:104px; width:min(340px, 90vw); padding:12px">
+  <div class="card-h" style="margin-bottom:8px"><h3>Notifications</h3><span class="pill">3 new</span></div>
+  <div class="scroll" id="notifList" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto"></div>
+  <div style="display:flex; justify-content:flex-end; margin-top:10px"><button class="btn" id="notifReadAll">Mark all read</button></div>
+</div>
+<div id="profilePanel" class="glass panel" role="dialog" aria-label="Profile" hidden style="position:fixed; z-index:30; top:76px; right:16px; width:240px; padding:12px">
+  <div style="display:flex; gap:10px; align-items:center"><span class="avatar" style="pointer-events:none">AR</span><div><div style="font-weight:600; font-size:13px">A. R. Dutta</div><div style="font-size:11px; color:var(--muted)">Ops Commander · Grid A</div></div></div>
+  <div style="display:flex; flex-direction:column; gap:2px; margin-top:10px">
+    <button class="sres" data-nav="0"><span class="flag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4CC9FF" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg></span>Dashboard</button>
+    <button class="sres" data-nav="1"><span class="flag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4CC9FF" stroke-width="2.2"><path d="M3 11l18-7-7 18-2.6-7.4L3 11Z"/></svg></span>Flight Routes</button>
+    <button class="sres" data-nav="2"><span class="flag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4CC9FF" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#4CC9FF"/></svg></span>Satellites</button>
+  </div>
+  <div style="font-size:11px; color:var(--muted); margin-top:10px; border-top:1px solid var(--line); padding-top:8px">Session 04:12 · UTC · read-only demo feed</div>
+</div>
+
+<!-- Left vertical icon rail -->
+<nav id="rail" class="glass" aria-label="Globe layers">
+  <button class="layer on" data-layer="clouds" aria-pressed="true" aria-label="Toggle clouds">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.2 4.2 0 0 1-.4-8.4A5.6 5.6 0 0 1 17.4 9a3.9 3.9 0 0 1-.2 9H7Z"/></svg>
+    <span class="tip">Cloud layer</span>
+  </button>
+  <button class="layer on" data-layer="grid" aria-pressed="true" aria-label="Toggle lat/lon graticule">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="4" ry="8.5"/><path d="M3.5 12h17M5 7.8h14M5 16.2h14"/></svg>
+    <span class="tip">Coordinate grid</span>
+  </button>
+  <button class="layer on" data-layer="routes" aria-pressed="true" aria-label="Toggle flight routes">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-2.6-7.4L3 11Z"/></svg>
+    <span class="tip">Flight routes</span>
+  </button>
+  <button class="layer on" data-layer="labels" aria-pressed="true" aria-label="Toggle city labels">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0c0 4.9 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+    <span class="tip">City labels</span>
+  </button>
+  <span class="rail-sep"></span>
+  <button class="layer" data-layer="reset" aria-label="Reset view">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>
+    <span class="tip">Reset view</span>
+  </button>
+</nav>
+
+<!-- Left column -->
+<aside id="left" class="col" aria-label="Mission panel">
+  <button id="closeLeft" class="tbtn" aria-label="Close panel" style="position:absolute; top:6px; right:6px; z-index:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8F0FF" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="scroll">
+    <!-- Mission -->
+    <section class="glass panel card" aria-label="Mission summary">
+      <div class="mission-top">
+        <div><div class="t">Aetheris Freight</div><div class="d">Global network · Phase II</div></div>
+        <span class="pill green" id="missionPill">Nominal</span>
+      </div>
+      <div class="meta-row">
+        <div class="meta cy"><b id="mAssets">142</b><span>Assets</span></div>
+        <div class="meta bl"><b id="mGateways">36</b><span>Gateways</span></div>
+        <div class="meta gr"><b id="mHubs">9</b><span>Hubs</span></div>
+      </div>
+      <div class="progress"><i id="missionBar"></i></div>
+      <div class="mission-foot"><span>Network throughput</span><b id="missionCap">74% of 18.4k t/day</b></div>
+    </section>
+
+    <!-- AI assistant -->
+    <section class="glass panel card" aria-label="AI assistant">
+      <div class="ai-head">
+        <span class="ai-orb" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#4CC9FF" stroke-width="1.5" opacity=".55"/><path d="M12 5.5l2.1 4.4 4.4 2.1-4.4 2.1L12 18.5l-2.1-4.4L5.5 12l4.4-2.1L12 5.5Z" fill="#4CC9FF"/></svg></span>
+        <div style="min-width:0">
+          <div class="t">VEGA <span class="pill">AI Advisory</span></div>
+          <div style="font-size:11px; color:var(--muted)">Watching 7 hubs · 18 lanes</div>
+        </div>
+      </div>
+      <div class="ai-msg" id="aiMsg" aria-live="polite"></div>
+      <div class="ai-act">
+        <span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button class="btn pri" id="adoptBtn">Adopt suggestion</button>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section class="glass panel card" aria-label="Search network" style="padding:10px">
+      <div class="search" style="padding:0 4px; height:32px">
+        <svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8FB4FF" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search cities, flights…" autocomplete="off" aria-label="Search cities and flights">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="search-results" id="searchResults" hidden></div>
+    </section>
+
+    <!-- Nav -->
+    <nav class="glass panel nav" aria-label="Views">
+      <button class="nav-item active" data-nav="0" aria-current="page">
+        <svg class="i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+        <span>Dashboard</span><span class="n" id="navN0">7 hubs</span>
+      </button>
+      <button class="nav-item" data-nav="1">
+        <svg class="i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-2.6-7.4L3 11Z"/></svg>
+        <span>Flight Routes</span><span class="n" id="navN1">6 arcs</span>
+      </button>
+      <button class="nav-item" data-nav="2">
+        <svg class="i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke-linecap="round"/></svg>
+        <span>Satellites</span><span class="n" id="navN2">3 active</span>
+      </button>
+    </nav>
+  </div>
+</aside>
+
+<!-- Right column -->
+<aside id="right" class="col" aria-label="Live metrics">
+  <button id="closeRight" class="tbtn" aria-label="Close panel" style="position:absolute; top:6px; right:6px; z-index:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8F0FF" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="scroll">
+    <!-- Stat cards -->
+    <div class="stats" aria-label="Key metrics">
+      <div class="glass panel stat">
+        <div class="lbl">Active Flights</div>
+        <div class="vrow"><span class="v" id="sActive">0</span><span class="trend up" id="tActive"></span></div>
+      </div>
+      <div class="glass panel stat">
+        <div class="lbl">Orbit Sync</div>
+        <div class="vrow"><span class="v" id="sSync">0<small>%</small></span><span class="trend up" id="tSync"></span></div>
+      </div>
+      <div class="glass panel stat">
+        <div class="lbl">Cargo Load</div>
+        <div class="vrow"><span class="v" id="sCargo">0<small>%</small></span><span class="trend up" id="tCargo"></span></div>
+      </div>
+      <div class="glass panel stat">
+        <div class="lbl">Mean Delay</div>
+        <div class="vrow"><span class="v" id="sDelay">0<small>m</small></span><span class="trend down" id="tDelay"></span></div>
+      </div>
+    </div>
+
+    <!-- Gauges -->
+    <section class="glass panel card gauge-card" aria-label="Performance gauges">
+      <div class="card-h" style="margin-bottom:8px"><h3>Network State</h3><span class="sub" id="gaugeTime">live</span></div>
+      <div class="gauges">
+        <div class="gauge">
+          <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" id="gNet" cx="50" cy="50" r="42" stroke="#4CC9FF" stroke-dasharray="263.9" stroke-dashoffset="263.9"/><circle id="gNetDot" cx="50" cy="8" r="2.6" fill="#4CC9FF"/></svg><div class="mid"><span class="rv" id="vNet">0<small>%</small></span></div></div>
+          <span class="gl">Net load</span>
+        </div>
+        <div class="gauge">
+          <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" id="gAi" cx="50" cy="50" r="42" stroke="#5B8CFF" stroke-dasharray="263.9" stroke-dashoffset="263.9"/><circle id="gAiDot" cx="50" cy="8" r="2.6" fill="#5B8CFF"/></svg><div class="mid"><span class="rv" id="vAi">0<small>%</small></span></div></div>
+          <span class="gl">AI confidence</span>
+        </div>
+        <div class="gauge">
+          <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" id="gFuel" cx="50" cy="50" r="42" stroke="#4CE0B3" stroke-dasharray="263.9" stroke-dashoffset="263.9"/><circle id="gFuelDot" cx="50" cy="8" r="2.6" fill="#4CE0B3"/></svg><div class="mid"><span class="rv" id="vFuel">0<small>%</small></span></div></div>
+          <span class="gl">Fuel optimisation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tracked flights -->
+    <section class="glass panel card flights-card" aria-label="Tracked flights">
+      <div class="card-h" style="margin-bottom:6px"><h3 id="flightsTitle">Tracked Flights</h3><span class="pill" id="flightsFilterPill" hidden></span></div>
+      <div class="flights" id="flightList" role="list"></div>
+      <div class="flights-note" id="flightsNote">Select a hub on the globe to filter</div>
+    </section>
+  </div>
+</aside>
+
+<!-- Bottom timeline -->
+<footer id="bottom" class="glass" aria-label="Simulation timeline">
+  <div class="clock-badge" title="Simulation clock offset from now">
+    <span class="livedot" id="simDot"></span>
+    <span class="since">T<span id="simSign">+</span></span><b id="simOffset">0.0h</b>
+  </div>
+  <span class="tsep"></span>
+  <div class="tctl" role="group" aria-label="Playback">
+    <button class="tbtn" id="btnPrev" aria-label="Step back 30 minutes" title="Step back 30 min"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14"/><path d="M19 5l-9 7 9 7V5Z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn play" id="btnPlay" aria-label="Pause simulation" aria-pressed="true" title="Play / pause (Space)"><svg id="icoPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg><svg id="icoPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none; margin-left:2px"><path d="M7 4.8v14.4L20 12 7 4.8Z"/></svg></button>
+    <button class="tbtn" id="btnNext" aria-label="Step forward 30 minutes" title="Step forward 30 min"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14"/><path d="M5 5l9 7-9 7V5Z" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+  <div class="speeds" role="group" aria-label="Simulation speed">
+    <button class="sp" data-speed="0.5" aria-pressed="false">0.5×</button>
+    <button class="sp" data-speed="1" aria-pressed="false">1×</button>
+    <button class="sp on" data-speed="2" aria-pressed="true">2×</button>
+    <button class="sp" data-speed="4" aria-pressed="false">4×</button>
+  </div>
+  <div class="scrub-wrap">
+    <span class="tlabel">−6h</span>
+    <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Time offset, minus 6 to plus 6 hours" aria-valuemin="-6" aria-valuemax="6" aria-valuenow="0" aria-valuetext="Now">
+      <div class="rail-line"></div><div class="fill" id="scrubFill"></div><div class="zero" style="left:50%"></div>
+      <div id="scrubTicks"></div>
+      <div class="handle" id="scrubHandle"></div>
+    </div>
+    <span class="scrub-scale"><b id="scrubVal">Now</b><span>+6h</span></span>
+  </div>
+  <span class="tsep"></span>
+  <div class="zoomctl" role="group" aria-label="Globe zoom">
+    <button class="tbtn" id="btnZoomOut" aria-label="Zoom out" title="Zoom out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+    <span class="zlvl" id="zoomLvl">1.0×</span>
+    <button class="tbtn" id="btnZoomIn" aria-label="Zoom in" title="Zoom in"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <button class="tbtn" id="btnResetT" aria-label="Reset time to now" title="Reset time to now"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg></button>
+  <button class="tbtn" id="btnFs" aria-label="Toggle fullscreen" title="Fullscreen"><svg id="icoFsOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg id="icoFsOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+</footer>
+
+<div id="navDots" class="glass" role="tablist" aria-label="Views"><button type="button" data-nav="0" aria-label="Dashboard" aria-current="true"></button><button type="button" data-nav="1" aria-label="Flight routes"></button><button type="button" data-nav="2" aria-label="Satellites"></button></div>
+<div id="scrim"></div>
+
+<!-- Loading / error overlay -->
+<div id="loader" role="status" aria-live="polite">
+  <div class="loader-orb" aria-hidden="true">
+    <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="46" stroke="rgba(76,201,255,.18)" stroke-width="2"/><path d="M50 4a46 46 0 0 1 39.8 23" stroke="#4CC9FF" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <svg class="ring2" viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="50" rx="44" ry="15" stroke="rgba(91,140,255,.65)" stroke-width="1.5" transform="rotate(-24 50 50)"/></svg>
+    <div class="core"></div>
+  </div>
+  <h2>AETHERIS</h2>
+  <p id="loaderText">Establishing orbital link…</p>
+  <div class="lbar"><i id="loaderBar"></i></div>
+  <button class="btn pri" id="retryBtn">Retry link</button>
+</div>
+
+<script>
+(function () {
+  var loader = document.getElementById('loader');
+  function fail(msg) {
+    loader.classList.add('error'); loader.classList.remove('done');
+    document.getElementById('loaderText').textContent = msg;
+    window.__aetherReady = false; clearTimeout(window.__aetherTimer);
+  }
+  window.__aetherFail = fail;
+  window.__aetherTimer = setTimeout(function () {
+    if (!window.__aetherReady) fail('Still connecting… check your network connection and reload.');
+  }, 20000);
+  document.getElementById('retryBtn').addEventListener('click', function () { location.reload(); });
+  window.addEventListener('error', function (e) {
+    if (window.__aetherReady) return;
+    var t = e.target;
+    if (t && t.tagName === 'SCRIPT') fail('Could not load the 3D engine from cdn.jsdelivr.net. Check your network connection and reload.');
+  }, true);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ============================== helpers ============================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const fract = x => x - Math.floor(x);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEG = Math.PI / 180;
+
+// Earth-fixed coords: lon 0 faces +X, +lon to the east (-Z), +lat to the north (+Y).
+function latLonToVec(lat, lon, r = 1, out = new THREE.Vector3()) {
+  const la = lat * DEG, lo = lon * DEG;
+  return out.set(r * Math.cos(la) * Math.cos(lo), r * Math.sin(la), -r * Math.cos(la) * Math.sin(lo));
+}
+function haversineKm(a, b) {
+  const R = 6371, dLat = (b.lat - a.lat) * DEG, dLon = (b.lon - a.lon) * DEG;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * DEG) * Math.cos(b.lat * DEG) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/* ============================== data ============================== */
+const CITIES = [
+  { id: 'mumbai',  name: 'Mumbai',    code: 'BOM', lat: 19.08,  lon: 72.88 },
+  { id: 'dubai',   name: 'Dubai',     code: 'DXB', lat: 25.20,  lon: 55.27 },
+  { id: 'london',  name: 'London',    code: 'LHR', lat: 51.51,  lon: -0.13 },
+  { id: 'nairobi', name: 'Nairobi',   code: 'NBO', lat: -1.29,  lon: 36.82 },
+  { id: 'tokyo',   name: 'Tokyo',     code: 'HND', lat: 35.68,  lon: 139.69 },
+  { id: 'sydney',  name: 'Sydney',    code: 'SYD', lat: -33.87, lon: 151.21 },
+  { id: 'newyork', name: 'New York',  code: 'JFK', lat: 40.71,  lon: -74.01 },
+];
+CITIES.forEach(c => { c.vec = latLonToVec(c.lat, c.lon, 1); });
+
+const ROUTE_DEFS = [
+  ['mumbai', 'dubai'], ['dubai', 'london'], ['london', 'newyork'], ['dubai', 'nairobi'],
+  ['dubai', 'tokyo'], ['tokyo', 'sydney'], ['mumbai', 'nairobi'], ['newyork', 'tokyo'],
+];
+const CRUISE_KMH = 900;
+const ROUTES = ROUTE_DEFS.map(([a, b], i) => {
+  const A = CITIES.find(c => c.id === a), B = CITIES.find(c => c.id === b);
+  const dist = haversineKm(A, B);
+  const ang = A.vec.angleTo(B.vec);
+  const N = 96, pts = [], n = new Float32Array((N + 1) * 3);
+  const height = 0.045 + ang * 0.11;
+  const sinA = Math.sin(ang);
+  for (let k = 0; k <= N; k++) {
+    const t = k / N;
+    const p = new THREE.Vector3()
+      .addScaledVector(A.vec, Math.sin((1 - t) * ang) / sinA)
+      .addScaledVector(B.vec, Math.sin(t * ang) / sinA);
+    p.normalize().multiplyScalar(1 + height * Math.sin(Math.PI * t));
+    pts.push(p);
+    n.set([p.x, p.y, p.z], k * 3);
+  }
+  return { idx: i, a: A, b: B, dist, rate: CRUISE_KMH / dist, pts, pos: n, height };
+});
+
+const FLIGHT_SEED = [
+  [0, 0, 0.12, 0],  [0, 1, 0.58, 1],  [1, 0, 0.30, 0],  [1, 1, 0.76, 12],
+  [2, 0, 0.48, 0],  [2, 1, 0.92, 0],  [3, 0, 0.22, 4],  [3, 1, 0.64, 0],
+  [4, 0, 0.08, 0],  [4, 1, 0.52, 6],  [5, 0, 0.18, 0],  [5, 1, 0.70, 0],
+  [6, 0, 0.40, 0],  [6, 1, 0.86, 0],  [7, 0, 0.35, 0],  [7, 1, 0.80, 9],
+];
+const FLIGHTS = FLIGHT_SEED.map(([ri, di, phase, delay], i) => {
+  const r = ROUTES[ri], from = di === 0 ? r.a : r.b, to = di === 0 ? r.b : r.a;
+  return { id: 'AE ' + (204 + i * 3), route: r, from, to, dir: di === 0 ? 1 : -1, phase, delay, prevP: phase, notified: false };
+});
+function flightProgress(f, h) { return fract(f.phase + h * f.route.rate); }
+function flightT(f, p) { return f.dir > 0 ? p : 1 - p; }
+
+/* ============================== state ============================== */
+const state = {
+  playing: true, speed: 2, clockOffset: 0, simHours: 0,
+  selectedCity: null, focusFlight: null, nav: 0,
+  layers: { clouds: true, grid: true, labels: true, routes: true },
+  metrics: { active: 124, sync: 98.2, cargo: 78, delay: 6.4, netLoad: 71, aiConf: 94.6, fuel: 81.5, link: 98 },
+  target:   { active: 124, sync: 98.2, cargo: 78, delay: 6.4, netLoad: 71, aiConf: 94.6, fuel: 81.5, link: 98 },
+  trend:    { active: 1, sync: 1, cargo: 1, delay: -1 },
+  fly: null, dragging: false, suspendAutoUntil: 0, aiIdx: 0, aiLockedUntil: 0, cloudPhase: 0,
+};
+
+/* ============================== DOM refs ============================== */
+const loader = $('#loader'), loaderText = $('#loaderText'), loaderBar = $('#loaderBar');
+const labelsEl = $('#labels');
+
+function fail(msg) {
+  loader.classList.add('error');
+  loader.classList.remove('done');
+  loaderText.textContent = msg;
+  window.__aetherReady = false;
+  clearTimeout(window.__aetherTimer);
+}
+$('#retryBtn').addEventListener('click', () => location.reload());
+window.__aetherFail = fail;
+
+/* ============================== three setup ============================== */
+let renderer, scene, camera, controls, composer, bloom;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+} catch (e) {
+  fail('WebGL is not available in this browser. Enable hardware acceleration or try another browser, then reload.');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$('#stage').appendChild(renderer.domElement);
+renderer.domElement.setAttribute('aria-label', 'Interactive 3D globe. Drag to rotate, scroll to zoom, click a city.');
+
+scene = new THREE.Scene();
+camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 500);
+
+controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.rotateSpeed = 0.55;
+controls.zoomSpeed = 0.9;
+controls.minDistance = 1.75;
+controls.maxDistance = 7.2;
+controls.autoRotate = !reduced;
+controls.autoRotateSpeed = 0.32;
+controls.target.set(0, 0, 0);
+
+function homeDistance() {
+  const a = innerWidth / innerHeight;
+  return a < 0.8 ? 5.4 : a < 1.25 ? 4.6 : a < 1.5 ? 4.1 : 3.75;
+}
+function homePos(dist = homeDistance()) { return latLonToVec(18, 52, dist); }
+
+// Full-screen gradient background texture (so post-processing keeps the deep-space backdrop)
+(function makeBackdrop() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(256, 230, 10, 256, 230, 360);
+  grd.addColorStop(0, '#172b68'); grd.addColorStop(0.35, '#0e1b4a'); grd.addColorStop(0.7, '#070d26'); grd.addColorStop(1, '#030716');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = tex;
+})();
+
+/* ---------- post-processing ---------- */
+composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+composer.setSize(innerWidth, innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.65, 0.62);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- starfield ---------- */
+const starUniforms = { uPR: { value: Math.min(window.devicePixelRatio || 1, 2) } };
+const stars = (() => {
+  const N = 2400, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N);
+  const c = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const u = Math.random(), v = Math.random();
+    const th = 2 * Math.PI * u, ph = Math.acos(2 * v - 1);
+    const r = 46 + Math.pow(Math.random(), 1.6) * 110;
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3);
+    const hue = Math.random();
+    c.setHSL(hue < 0.7 ? 0.6 + Math.random() * 0.06 : 0.08 + Math.random() * 0.04, hue < 0.7 ? 0.55 : 0.5, 0.72 + Math.random() * 0.25);
+    col.set([c.r, c.g, c.b], i * 3);
+    size[i] = 0.7 + Math.pow(Math.random(), 3) * 2.6;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: starUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aSize; attribute vec3 aColor; varying vec3 vColor; uniform float uPR;
+      void main(){ vColor = aColor; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = aSize * uPR * (110.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vColor; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.02, d); gl_FragColor = vec4(vColor * (0.75 + 0.6*a), a); }`,
+  });
+  const p = new THREE.Points(g, m); p.frustumCulled = false;
+  scene.add(p);
+  return p;
+})();
+
+/* ---------- shared geometry ---------- */
+const SPHERE = new THREE.SphereGeometry(1, 112, 72);
+const DOT_GEO = new THREE.SphereGeometry(0.011, 12, 10);
+const OCTA = new THREE.OctahedronGeometry(0.022, 0);
+const CITY_RING = new THREE.RingGeometry(0.020, 0.027, 40);
+const SAT_RING = new THREE.RingGeometry(0.028, 0.034, 40);
+
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.28, 'rgba(200,235,255,.9)'); grd.addColorStop(0.6, 'rgba(90,170,255,.28)'); grd.addColorStop(1, 'rgba(40,90,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* ---------- earth uniforms ---------- */
+const uniforms = {
+  uDay: { value: null }, uNight: { value: null }, uTopo: { value: null }, uWater: { value: null }, uClouds: { value: null },
+  uSunDir: { value: latLonToVec(8, -28, 1) }, uTime: { value: 0 },
+};
+
+const earthMat = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position,1.0); vPosW = wp.xyz; vNormalW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `
+    uniform sampler2D uDay, uNight, uTopo, uWater; uniform vec3 uSunDir; uniform float uTime;
+    varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){
+      vec3 N = normalize(vNormalW);
+      vec3 V = normalize(cameraPosition - vPosW);
+      vec3 L = normalize(uSunDir);
+      vec3 day = texture2D(uDay, vUv).rgb;
+      vec3 night = texture2D(uNight, vUv).rgb;
+      float hC = texture2D(uTopo, vUv).r;
+      vec2 px = vec2(1.0/2048.0, 1.0/1024.0);
+      float hE = texture2D(uTopo, vUv + vec2(px.x, 0.0)).r;
+      float hN = texture2D(uTopo, vUv + vec2(0.0, px.y)).r;
+      vec3 east = normalize(cross(vec3(0.0,1.0,0.0), N) + vec3(1e-5));
+      vec3 north = cross(N, east);
+      vec3 Nb = normalize(N - (hE - hC) * 5.5 * east - (hN - hC) * 5.5 * north);
+      float water = texture2D(uWater, vUv).r;
+      float ocean = smoothstep(0.35, 0.85, water);
+      float ndl = dot(Nb, L);
+      float ndlGeo = dot(N, L);
+      float dayF = smoothstep(-0.14, 0.32, ndlGeo);
+      float diff = clamp(ndl, 0.0, 1.0);
+      diff = pow(diff, 0.82) * 1.0 + smoothstep(-0.08, 0.30, ndlGeo) * 0.10 * (1.0 - ocean);
+      vec3 sunCol = vec3(1.0, 0.965, 0.90);
+      // specular ocean highlight + wet land sheen
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(Nb, H), 0.0), 64.0);
+      float specBroad = pow(max(dot(Nb, H), 0.0), 10.0);
+      vec3 specCol = vec3(0.55, 0.78, 1.0) * (spec * 0.85 + specBroad * 0.14) * (ocean * 0.9 + (1.0 - ocean) * 0.07) * dayF;
+      // night city lights
+      float nightF = smoothstep(0.15, -0.22, ndlGeo);
+      vec3 lights = night * vec3(1.0, 0.82, 0.55) * nightF * 2.3;
+      vec3 nightAmbient = day * vec3(0.022, 0.032, 0.06);
+      // rim scatter
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+      vec3 rim = vec3(0.24, 0.52, 1.0) * fres * (0.18 + 0.62 * dayF);
+      vec3 color = day * sunCol * (diff + 0.016) + lights + specCol + nightAmbient + rim;
+      gl_FragColor = vec4(color, 1.0);
+    }`,
+});
+const earth = new THREE.Mesh(SPHERE, earthMat);
+scene.add(earth);
+
+/* ---------- clouds ---------- */
+const cloudMat = new THREE.ShaderMaterial({
+  uniforms, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position,1.0); vPosW = wp.xyz; vNormalW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `
+    uniform sampler2D uClouds; uniform vec3 uSunDir;
+    varying vec2 vUv; varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){
+      vec4 c = texture2D(uClouds, vUv);
+      float a = c.a * c.r;
+      vec3 N = normalize(vNormalW); vec3 L = normalize(uSunDir);
+      float ndl = dot(N, L);
+      float lit = smoothstep(-0.22, 0.45, ndl);
+      float shade = 0.07 + 0.93 * lit;
+      vec3 col = mix(vec3(0.42,0.62,1.0), vec3(1.0,0.985,0.97), lit) * shade;
+      // subtle silver lining near terminator
+      col += vec3(1.0,0.72,0.5) * smoothstep(0.14, 0.0, abs(ndl + 0.05)) * 0.25;
+      gl_FragColor = vec4(col, a * (0.20 + 0.80 * smoothstep(-0.35, 0.25, ndl)));
+    }`,
+});
+const clouds = new THREE.Mesh(SPHERE, cloudMat);
+clouds.scale.setScalar(1.008);
+scene.add(clouds);
+
+/* ---------- atmosphere ---------- */
+const atmosMat = new THREE.ShaderMaterial({
+  uniforms: { uSunDir: uniforms.uSunDir },
+  side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vPosW = wp.xyz; vNormalW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `uniform vec3 uSunDir; varying vec3 vNormalW; varying vec3 vPosW;
+    void main(){
+      vec3 N = normalize(vNormalW); vec3 V = normalize(cameraPosition - vPosW);
+      float intensity = pow(max(0.74 + dot(N, V), 0.0), 4.2);
+      float sun = smoothstep(-0.45, 0.45, dot(normalize(vPosW), normalize(uSunDir)));
+      vec3 col = mix(vec3(0.10,0.24,0.75), vec3(0.30,0.66,1.0), sun) * intensity * (0.25 + 1.15 * sun);
+      gl_FragColor = vec4(col, intensity);
+    }`,
+});
+const atmosphere = new THREE.Mesh(SPHERE, atmosMat);
+atmosphere.scale.setScalar(1.16);
+scene.add(atmosphere);
+
+/* ---------- graticule (lat/lon wireframe) ---------- */
+const gridGroup = new THREE.Group();
+(() => {
+  const pts = [];
+  const pushArc = (fn, n = 96) => { for (let i = 0; i < n; i++) { pts.push(fn(i / n), fn((i + 1) / n)); } };
+  for (let lon = -180; lon < 180; lon += 30) {
+    pushArc(t => latLonToVec(-90 + t * 180, lon, 1.003));
+  }
+  for (let lat = -60; lat <= 60; lat += 20) {
+    if (lat === 0) continue;
+    pushArc(t => latLonToVec(lat, -180 + t * 360, 1.003));
+  }
+  pushArc(t => latLonToVec(0, -180 + t * 360, 1.003));
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = new THREE.LineBasicMaterial({ color: 0x5cc8ff, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending });
+  gridGroup.add(new THREE.LineSegments(g, m));
+  // equator slightly brighter
+  const eq = [];
+  for (let i = 0; i < 128; i++) { eq.push(latLonToVec(0, -180 + (i / 128) * 360, 1.004), latLonToVec(0, -180 + ((i + 1) / 128) * 360, 1.004)); }
+  gridGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(eq),
+    new THREE.LineBasicMaterial({ color: 0x4cc9ff, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending })));
+})();
+scene.add(gridGroup);
+
+/* ---------- orbit rings + satellites ---------- */
+const ORBIT_DEFS = [
+  { r: 1.46, tilt: [0.42, 0, 0.35], speed: 0.085, phase: 0.4, name: 'SAT-1', type: 'LEO relay' },
+  { r: 1.62, tilt: [-0.55, 0, 0.65], speed: -0.06, phase: 2.1, name: 'SAT-2', type: 'Sync ring' },
+  { r: 1.80, tilt: [1.05, 0, -0.3], speed: 0.045, phase: 4.0, name: 'SAT-3', type: 'Polar watch' },
+];
+const orbitsGroup = new THREE.Group();
+const satellites = [];
+ORBIT_DEFS.forEach((d, i) => {
+  const pivot = new THREE.Group();
+  pivot.rotation.set(...d.tilt);
+  const pts = [];
+  for (let k = 0; k <= 160; k++) { const a = (k / 160) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * d.r, 0, Math.sin(a) * d.r)); }
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineDashedMaterial({ color: 0x7fb2ff, transparent: true, opacity: 0.5, dashSize: 0.035, gapSize: 0.028, depthWrite: false, blending: THREE.AdditiveBlending }));
+  line.computeLineDistances();
+  pivot.add(line);
+  const sat = new THREE.Mesh(OCTA, new THREE.MeshBasicMaterial({ color: 0x9fe4ff }));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: 0x4cc9ff, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.scale.setScalar(0.11);
+  sat.add(glow);
+  const ring = new THREE.Mesh(SAT_RING, new THREE.MeshBasicMaterial({ color: 0x4cc9ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sat.add(ring);
+  pivot.add(sat);
+  orbitsGroup.add(pivot);
+  satellites.push({ ...d, pivot, sat, ring, glow, index: i });
+});
+scene.add(orbitsGroup);
+
+/* ---------- city nodes ---------- */
+const citiesGroup = new THREE.Group();
+const cityNodes = [];
+const labels = [];
+CITIES.forEach((c, i) => {
+  const pos = c.vec.clone().multiplyScalar(1.004);
+  const dot = new THREE.Mesh(DOT_GEO, new THREE.MeshBasicMaterial({ color: 0xbff0ff }));
+  dot.position.copy(pos);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x4cc9ff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+  const rings = [0, 0.5].map(ph => {
+    const m = new THREE.Mesh(CITY_RING, ringMat.clone());
+    m.position.copy(pos);
+    m.lookAt(pos.clone().multiplyScalar(2));
+    m.userData.phase = ph;
+    return m;
+  });
+  citiesGroup.add(dot, ...rings);
+  cityNodes.push({ city: c, dot, rings, pos: pos.clone() });
+  // label
+  const el = document.createElement('button');
+  el.className = 'city-label';
+  el.type = 'button';
+  el.setAttribute('aria-label', `${c.name} city hub`);
+  el.innerHTML = `<span class="cd"></span><span>${c.name}</span><span class="cc" data-count></span>`;
+  el.addEventListener('click', (e) => { e.stopPropagation(); selectCity(i); });
+  labelsEl.appendChild(el);
+  labels.push({ el, kind: 'city', i, pos: c.vec.clone(), city: c });
+});
+scene.add(citiesGroup);
+
+/* ---------- flight arcs + pulses ---------- */
+const routesGroup = new THREE.Group();
+const routeArcs = [];
+const pulseGeo = new THREE.BufferGeometry();
+const PULSES_PER_ROUTE = 3;
+const pulseCount = ROUTES.length * PULSES_PER_ROUTE;
+const pulsePos = new Float32Array(pulseCount * 3);
+pulseGeo.setAttribute('position', new THREE.BufferAttribute(pulsePos, 3));
+let pulsePoints;
+ROUTES.forEach((r, i) => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(r.pos, 3));
+  const mat = new THREE.LineBasicMaterial({ color: 0x4cc9ff, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending });
+  const line = new THREE.Line(geo, mat);
+  routesGroup.add(line);
+  routeArcs.push({ line, mat, baseColor: new THREE.Color(0x4cc9ff), hotColor: new THREE.Color(0xffc46b) });
+});
+pulsePoints = new THREE.Points(pulseGeo, new THREE.PointsMaterial({
+  map: dotTexture(), color: 0xc8efff, size: 0.11, sizeAttenuation: true, transparent: true,
+  depthWrite: false, blending: THREE.AdditiveBlending,
+}));
+pulsePoints.frustumCulled = false;
+routesGroup.add(pulsePoints);
+scene.add(routesGroup);
+
+/* ---------- satellites' DOM labels ---------- */
+satellites.forEach((s, i) => {
+  const el = document.createElement('button');
+  el.className = 'city-label orbit';
+  el.type = 'button';
+  el.setAttribute('aria-label', `${s.name} satellite`);
+  el.innerHTML = `<span class="cd"></span><span class="tag">${s.name}</span>`;
+  el.addEventListener('click', () => { setNav(2); });
+  labelsEl.appendChild(el);
+  labels.push({ el, kind: 'sat', i, pos: new THREE.Vector3(), sat: s });
+});
+
+/* ============================== texture loading ============================== */
+const BASE = 'https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/';
+const ASSETS = [
+  ['uDay', BASE + 'img/earth-blue-marble.jpg', 'Loading day imagery…'],
+  ['uNight', BASE + 'img/earth-night.jpg', 'Loading city lights…'],
+  ['uTopo', BASE + 'img/earth-topology.png', 'Loading terrain relief…'],
+  ['uWater', BASE + 'img/earth-water.png', 'Loading ocean mask…'],
+  ['uClouds', BASE + 'clouds/clouds.png', 'Loading cloud layer…'],
+];
+const loader3 = new THREE.TextureLoader();
+loader3.setCrossOrigin('anonymous');
+function loadTexture(url, label) {
+  return new Promise((resolve, reject) => {
+    loader3.load(url, t => resolve(t), undefined, () => reject(new Error(url)));
+  });
+}
+let loadedCount = 0;
+async function loadAll() {
+  for (const [key, url, label] of ASSETS) {
+    loaderText.textContent = label;
+    try {
+      const tex = await loadTexture(url, label);
+      tex.colorSpace = (key === 'uDay' || key === 'uNight' || key === 'uClouds') ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      if (key === 'uDay' || key === 'uNight' || key === 'uClouds' || key === 'uWater') { tex.wrapS = THREE.RepeatWrapping; }
+      uniforms[key].value = tex;
+    } catch (e) {
+      throw new Error(`Could not load the ${key === 'uClouds' ? 'cloud' : key.replace('u', '').toLowerCase()} texture from cdn.jsdelivr.net. Check your network connection and reload.`);
+    }
+    loadedCount++;
+    loaderBar.style.width = (loadedCount / ASSETS.length * 100) + '%';
+  }
+}
+
+/* ============================== UI: labels & projection ============================== */
+const _v = new THREE.Vector3();
+function occludedByEarth(p, camPos) {
+  // distance from origin to segment p -> camPos
+  const d = _v.copy(camPos).sub(p);
+  const t = clamp(-p.dot(d) / d.lengthSq(), 0, 1);
+  const closest = p.clone().addScaledVector(d, t);
+  return closest.length() < 1.012;
+}
+function updateLabels(camPos, w, h) {
+  const showLabels = state.layers.labels;
+  for (const L of labels) {
+    let visible, p;
+    if (L.kind === 'city') {
+      p = L.pos;
+      visible = p.dot(camPos) > 1.035;
+    } else {
+      L.sat.sat.getWorldPosition(p = L.pos);
+      visible = !occludedByEarth(p, camPos);
+    }
+    if (!showLabels || !visible) { if (L.shown !== false) { L.el.style.display = 'none'; L.shown = false; } continue; }
+    _v.copy(p).project(camera);
+    if (_v.z > 1 || _v.x < -0.93 || _v.x > 0.93 || _v.y < -0.9 || _v.y > 0.9) {
+      if (L.shown !== false) { L.el.style.display = 'none'; L.shown = false; }
+      continue;
+    }
+    const x = (_v.x * 0.5 + 0.5) * w, y = (-_v.y * 0.5 + 0.5) * h;
+    const key = (x * 2 | 0) + ',' + (y * 2 | 0);
+    if (L.shown === true && L.key === key) continue; // skip DOM write when ~stationary
+    L.key = key;
+    if (L.shown !== true) { L.el.style.display = ''; L.shown = true; }
+    L.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -155%)`;
+  }
+}
+function cityFlightCount(city) {
+  let n = 0;
+  for (const f of FLIGHTS) if (f.route.a === city || f.route.b === city) n++;
+  return n;
+}
+
+/* ============================== camera flights ============================== */
+function flyTo(target, dur = 1.25) {
+  if (reduced) dur = 0.001;
+  const s0 = new THREE.Spherical().setFromVector3(camera.position);
+  const s1 = new THREE.Spherical().setFromVector3(target);
+  let dTheta = s1.theta - s0.theta;
+  while (dTheta > Math.PI) dTheta -= 2 * Math.PI;
+  while (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+  state.fly = { start: performance.now(), dur, s0, s1, dTheta };
+  controls.enabled = false;
+  state.suspendAutoUntil = performance.now() + (dur + 5) * 1000;
+}
+const _sph = new THREE.Spherical();
+function updateFly() {
+  if (!state.fly) return false;
+  const f = state.fly;
+  const k = clamp((performance.now() - f.start) / 1000 / f.dur, 0, 1), e = easeInOut(k);
+  _sph.radius = lerp(f.s0.radius, f.s1.radius, e) + Math.sin(Math.PI * e) * 0.22;
+  _sph.phi = lerp(f.s0.phi, f.s1.phi, e);
+  _sph.theta = f.s0.theta + f.dTheta * e;
+  camera.position.setFromSpherical(_sph);
+  camera.lookAt(0, 0, 0);
+  if (k >= 1) { state.fly = null; controls.enabled = true; controls.update(); }
+  return true;
+}
+renderer.domElement.addEventListener('pointerdown', () => { if (state.fly) { state.fly = null; controls.enabled = true; } });
+controls.addEventListener('start', () => { state.dragging = true; state.suspendAutoUntil = performance.now() + 9000; });
+controls.addEventListener('end', () => { state.dragging = false; state.suspendAutoUntil = performance.now() + 3500; });
+
+function resetView() {
+  selectCity(null, { silent: true });
+  setNav(0, { silent: true });
+  state.focusFlight = null;
+  flyTo(homePos(), 1.1);
+}
+function focusCity(i) {
+  const c = CITIES[i];
+  const dist = clamp(controls.getDistance(), 2.0, 2.75);
+  flyTo(c.vec.clone().multiplyScalar(dist), 1.35);
+}
+
+/* ============================== selection & panels ============================== */
+function selectCity(i, opts = {}) {
+  if (i !== null && i === state.selectedCity && !opts.force) i = null;
+  state.selectedCity = i;
+  state.focusFlight = null;
+  cityNodes.forEach((cn, k) => { cn.dot.scale.setScalar(k === i ? 1.7 : 1); });
+  if (!opts.silent && i !== null) {
+    focusCity(i);
+    if (state.nav !== 0) setNav(0, { silent: true });
+  }
+  if (i !== null) {
+    const c = CITIES[i];
+    const msg = aiMessages.find(m => m.city === c.id);
+    if (msg) { state.aiIdx = aiMessages.indexOf(msg); renderAi(); }
+  }
+  renderFlights(true);
+  updateFilterPill();
+}
+function updateFilterPill() {
+  const pill = $('#flightsFilterPill');
+  if (state.selectedCity !== null) {
+    const c = CITIES[state.selectedCity];
+    pill.hidden = false;
+    pill.className = 'pill';
+    pill.innerHTML = `${c.name} · ${cityFlightCount(c)} ✕`;
+    pill.title = 'Clear city filter';
+    pill.style.cursor = 'pointer';
+  } else { pill.hidden = true; }
+}
+$('#flightsFilterPill').addEventListener('click', () => selectCity(null, { force: true }));
+
+/* ----- stat rendering ----- */
+const dashC = 263.9;
+function fmtOffset(v) {
+  if (Math.abs(v) < 0.05) return 'Now';
+  return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + 'h';
+}
+function updateMetricDOM() {
+  const m = state.metrics;
+  $('#sActive').textContent = Math.round(m.active);
+  $('#sSync').innerHTML = m.sync.toFixed(1) + '<small>%</small>';
+  $('#sCargo').innerHTML = Math.round(m.cargo) + '<small>%</small>';
+  $('#sDelay').innerHTML = m.delay.toFixed(1) + '<small>m</small>';
+  ['active', 'sync', 'cargo', 'delay'].forEach(k => {
+    const el = $('#t' + k[0].toUpperCase() + k.slice(1));
+    const dir = state.trend[k];
+    el.className = 'trend ' + (dir > 0 ? 'up' : dir < 0 ? 'down' : 'flat');
+    el.innerHTML = `${dir > 0 ? '▲' : dir < 0 ? '▼' : '■'} ${(Math.abs(dir) * (k === 'delay' ? 0.6 : 0.9) + 0.1).toFixed(1)}%`;
+  });
+  $('#vNet').innerHTML = Math.round(m.netLoad) + '<small>%</small>';
+  $('#vAi').innerHTML = m.aiConf.toFixed(1) + '<small>%</small>';
+  $('#vFuel').innerHTML = m.fuel.toFixed(1) + '<small>%</small>';
+  [['gNet', m.netLoad], ['gAi', m.aiConf], ['gFuel', m.fuel]].forEach(([id, v]) => {
+    const pct = clamp(v, 0, 100);
+    $('#' + id).style.strokeDashoffset = dashC * (1 - pct / 100);
+    const ang = pct * 3.6 * DEG, dot = $('#' + id + 'Dot');
+    dot.setAttribute('cx', (50 + 42 * Math.sin(ang)).toFixed(2));
+    dot.setAttribute('cy', (50 - 42 * Math.cos(ang)).toFixed(2));
+  });
+  $('#satLink').textContent = Math.round(m.link) + '%';
+  $('#netMeter').style.width = clamp(m.netLoad, 4, 100) + '%';
+  $('#missionBar').style.width = clamp(40 + m.netLoad * 0.45, 0, 100) + '%';
+  $('#missionCap').textContent = Math.round(40 + m.netLoad * 0.45) + '% of 18.4k t/day';
+}
+
+/* ----- flight list ----- */
+const flightListEl = $('#flightList');
+let flightItems = new Map();
+function renderFlights(force = false) {
+  const city = state.selectedCity !== null ? CITIES[state.selectedCity] : null;
+  const list = FLIGHTS.filter(f => !city || f.route.a === city || f.route.b === city)
+    .slice().sort((a, b) => flightT(a, flightProgress(a, state.simHours)) - flightT(b, flightProgress(b, state.simHours)));
+  const sig = list.map(f => f.id).join(',') + '|' + (city ? city.id : 'all');
+  if (!force && sig === flightListEl.dataset.sig) { updateFlightTexts(); return; }
+  flightListEl.dataset.sig = sig;
+  flightListEl.innerHTML = '';
+  flightItems = new Map();
+  for (const f of list) {
+    const btn = document.createElement('button');
+    btn.className = 'flight'; btn.type = 'button'; btn.setAttribute('role', 'listitem');
+    btn.dataset.flight = f.id;
+    btn.innerHTML = `<span class="fi"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.5 1.5 0 0 0-3 0V9L2 13.5v2l8-2.4V17l-2.4 1.6V20l3.9-1 3.9 1v-1.4L13 17v-3.9l8 2.4Z"/></svg></span>
+      <span class="fr"><span class="fn">${f.id} · ${f.from.code} → ${f.to.code}</span><span class="fp">${f.from.name} → ${f.to.name}</span></span>
+      <span class="fmeta"><span class="fpr" data-eta></span><br><span class="fst" data-status></span></span>`;
+    btn.addEventListener('click', () => focusFlight(f));
+    flightListEl.appendChild(btn);
+    flightItems.set(f.id, btn);
+  }
+  updateFilterPill();
+  $('#flightsTitle').textContent = city ? `${city.name} Flights` : 'Tracked Flights';
+  const note = $('#flightsNote');
+  note.textContent = city ? `${list.length} flights on ${city.code} corridors · tap to focus` :
+    (state.nav === 1 ? `${ROUTES.length} active corridors · tap a flight to focus` :
+     state.nav === 2 ? `${satellites.length} satellites in track · tap a flight to focus` :
+     'Select a hub on the globe to filter');
+  updateFlightTexts();
+  markScroll(flightListEl);
+}
+function updateFlightTexts() {
+  const h = state.simHours;
+  for (const f of FLIGHTS) {
+    const btn = flightItems.get(f.id);
+    if (!btn) continue;
+    const p = flightProgress(f, h);
+    const remainKm = (1 - p) * f.route.dist;
+    const mins = Math.max(1, Math.round(remainKm / CRUISE_KMH * 60));
+    const eta = mins >= 60 ? `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m` : `${mins}m`;
+    btn.querySelector('[data-eta]').textContent = eta;
+    const st = btn.querySelector('[data-status]');
+    const cls = f.delay >= 10 ? 'delay' : f.delay > 0 ? 'warn' : '';
+    st.className = 'fst ' + cls;
+    const label = p < 0.06 ? 'Climb' : p > 0.94 ? 'Final' : f.delay > 0 ? `+${f.delay}m` : 'On time';
+    st.innerHTML = `<i></i>${label}`;
+    btn.classList.toggle('sel', state.focusFlight === f);
+  }
+}
+function focusFlight(f) {
+  state.focusFlight = f;
+  if (state.selectedCity !== null) { state.selectedCity = null; cityNodes.forEach(n => n.dot.scale.setScalar(1)); renderFlights(true); }
+  state.nav = 1;
+  $$('.nav-item').forEach(n => { const on = n.dataset.nav === '1'; n.classList.toggle('active', on); n.setAttribute('aria-current', on ? 'page' : 'false'); });
+  const mid = ROUTES[f.route.idx].pts[48].clone().multiplyScalar(clamp(controls.getDistance(), 2.5, 3.2));
+  flyTo(mid, 1.25);
+  updateFlightTexts();
+}
+
+/* ----- nav ----- */
+function setNav(n, opts = {}) {
+  state.nav = n;
+  $$('.nav-item').forEach(el => { const on = +el.dataset.nav === n; el.classList.toggle('active', on); el.setAttribute('aria-current', on ? 'page' : 'false'); });
+  $$('#navDots button').forEach(b => b.setAttribute('aria-current', b.dataset.nav === String(n)));
+  const note = $('#flightsNote');
+  if (n === 0) {
+    if (!opts.silent) { flyTo(homePos(), 1.1); state.focusFlight = null; }
+  } else if (n === 1) {
+    state.focusFlight = null;
+    if (!opts.silent) flyTo(homePos(4.3), 1.1);
+    setLayer('grid', true, true);
+  } else if (n === 2) {
+    state.focusFlight = null;
+    if (!opts.silent) flyTo(latLonToVec(14, 90, 5.6), 1.2);
+    setLayer('labels', true, true);
+    setLayer('grid', true, true);
+  }
+  if (n !== 0) note.textContent = n === 1 ? `${ROUTES.length} active corridors` : `${satellites.length} satellites in track`;
+  renderFlights(true);
+}
+$$('.nav-item').forEach(el => el.addEventListener('click', () => { setNav(+el.dataset.nav); closeDrawers(); }));
+$$('[data-nav]', $('#profilePanel')).forEach(el => el.addEventListener('click', () => { setNav(+el.dataset.nav); toggleProfile(false); }));
+$$('#navDots button').forEach(el => el.addEventListener('click', () => setNav(+el.dataset.nav)));
+
+/* ----- layers ----- */
+function setLayer(name, on, quiet) {
+  if (name === 'reset') { resetView(); return; }
+  state.layers[name] = on;
+  const btn = $(`.layer[data-layer="${name}"]`);
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', String(on));
+  clouds.visible = state.layers.clouds;
+  gridGroup.visible = state.layers.grid;
+  routesGroup.visible = state.layers.routes;
+  if (!quiet && name === 'labels') { /* labels updated each frame */ }
+  if (!on && name === 'labels') updateLabels(camera.position, innerWidth, innerHeight);
+}
+$$('.layer').forEach(btn => btn.addEventListener('click', () => {
+  const l = btn.dataset.layer;
+  if (l === 'reset') { resetView(); return; }
+  setLayer(l, !state.layers[l]);
+}));
+
+/* ----- AI advisory ----- */
+const aiMessages = [
+  { city: 'dubai', text: '<b>Reroute advisory</b> — Corridor 4 over the Gulf is saturated. Move <b>AE 216</b> to the northern lane to save 14 min.', confirm: 'Reroute adopted — AE 216 moved to the northern lane. Fuel optimisation +2.8%.', apply: () => { state.target.fuel += 2.8; state.target.delay -= 0.9; } },
+  { city: 'london', text: '<b>Weather watch</b> — Crosswinds at LHR ease after 16:00 UTC. Holding <b>AE 210</b> 6 min at gate avoids a diversion.', confirm: 'Hold applied — AE 210 delayed 6 min at gate. Mean delay −0.8 min.', apply: () => { state.target.delay -= 0.8; state.target.cargo += 1.6; } },
+  { city: 'tokyo', text: '<b>Load balance</b> — HND gateway has 12% spare capacity. Shift 3 tons from <b>AE 222</b> to raise cargo utilisation.', confirm: 'Load shifted — 3 t moved to HND gateway. Cargo load +2.4%.', apply: () => { state.target.cargo += 2.4; state.target.aiConf += 0.7; } },
+  { city: 'nairobi', text: '<b>Fuel saving</b> — Step-climb available on the NBO corridor. Ascend <b>AE 222</b> 2,000 ft to cut burn 3.1%.', confirm: 'Step-climb set — AE 222 at FL390. Fuel optimisation +3.1%.', apply: () => { state.target.fuel += 3.1; state.target.aiConf += 0.6; } },
+  { city: 'mumbai', text: '<b>Gateway insight</b> — BOM is the busiest hub this window. Pre-clear 2 cargo manifests to hold dwell time under 40 min.', confirm: 'Manifests pre-cleared — BOM dwell time −11 min. Net load +1.9%.', apply: () => { state.target.netLoad += 1.9; state.target.aiConf += 0.5; } },
+  { city: 'sydney', text: '<b>Orbit sync</b> — SAT-3 passes over SYD in 22 min. Align uplink now for a 99.4% link window.', confirm: 'Uplink aligned — SYD gateway on SAT-3. Orbit sync +0.7%.', apply: () => { state.target.sync += 0.7; state.target.link += 0.8; } },
+  { city: 'newyork', text: '<b>Slot advisory</b> — JFK arrival slot frees in 18 min. Pull <b>AE 210</b> forward to avoid the evening bank.', confirm: 'Slot claimed — AE 210 pulled forward at JFK. Active flights +2.', apply: () => { state.target.active += 2; state.target.delay -= 0.6; } },
+];
+function renderAi() {
+  const m = aiMessages[state.aiIdx % aiMessages.length];
+  const el = $('#aiMsg');
+  el.innerHTML = m.text;
+  el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+  const b = $('#adoptBtn');
+  b.disabled = false; b.textContent = 'Adopt suggestion'; b.classList.add('pri');
+}
+$('#adoptBtn').addEventListener('click', () => {
+  const now = performance.now();
+  if (now < state.aiLockedUntil) return;
+  const m = aiMessages[state.aiIdx % aiMessages.length];
+  m.apply();
+  const clampT = state.target;
+  clampT.fuel = clamp(clampT.fuel, 60, 98); clampT.aiConf = clamp(clampT.aiConf, 80, 99.4); clampT.delay = clamp(clampT.delay, 2.2, 12);
+  clampT.cargo = clamp(clampT.cargo, 55, 96); clampT.netLoad = clamp(clampT.netLoad, 50, 92); clampT.sync = clamp(clampT.sync, 95, 99.6); clampT.link = clamp(clampT.link, 95, 99.6);
+  const el = $('#aiMsg'); el.innerHTML = '<b>Applied ✓</b> — ' + m.confirm.replace(/^<b>.*?<\/b>\s*—\s*/, '');
+  el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+  const b = $('#adoptBtn'); b.textContent = 'Applied ✓'; b.disabled = true; state.aiLockedUntil = now + 4500;
+  setTimeout(() => { if (performance.now() >= state.aiLockedUntil - 50) { renderAi(); } }, 4600);
+  updateMetricDOM();
+});
+
+/* ----- simulated telemetry ----- */
+function nudgeTargets() {
+  const t = state.target;
+  const set = (k, lo, hi, maxStep) => {
+    const prev = t[k];
+    t[k] = clamp(t[k] + (Math.random() * 2 - 1) * maxStep + (70 - t[k]) * 0.015, lo, hi);
+    if (k in state.trend) state.trend[k] = (t[k] - prev) > 0.05 ? 1 : (t[k] - prev) < -0.05 ? -1 : 0;
+  };
+  set('active', 112, 134, 3.4); set('sync', 97.2, 99.5, 0.35); set('cargo', 68, 88, 2.2); set('delay', 3.4, 9.2, 0.6);
+  set('netLoad', 62, 87, 2.6); set('aiConf', 92, 98.4, 0.45); set('fuel', 76, 93, 1.1); set('link', 96.4, 99.4, 0.35);
+}
+function lerpMetrics(dt) {
+  const k = 1 - Math.pow(0.001, dt);
+  for (const key in state.metrics) {
+    const d = state.target[key] - state.metrics[key];
+    if (Math.abs(d) > 0.004) state.metrics[key] += d * Math.min(1, k * 1.2);
+  }
+}
+
+/* ----- notifications ----- */
+let notifSeq = 1;
+const notifications = [
+  { id: notifSeq++, tone: 'warn', title: 'Weather cell over Bay of Bengal', body: 'AE 218 rerouted via corridor 4 · +6 min', time: 'Now', read: false },
+  { id: notifSeq++, tone: 'ok', title: 'Gateway G-12 back online', body: 'Nairobi uplink restored at 99.1%', time: '11m', read: false },
+  { id: notifSeq++, tone: 'info', title: 'Orbit window opens 14:20 UTC', body: 'SAT-2 alignment burn scheduled', time: '26m', read: false },
+];
+const notifPanel = $('#notifPanel'), profilePanel = $('#profilePanel');
+const toneColor = { warn: '#FFB454', ok: '#4CE0B3', info: '#4CC9FF' };
+function renderNotifs() {
+  const list = $('#notifList');
+  list.innerHTML = '';
+  for (const n of notifications.slice(0, 8)) {
+    const item = document.createElement('button');
+    item.className = 'sres';
+    item.style.cssText = 'align-items:flex-start; padding:8px 9px; border:1px solid ' + (n.read ? 'transparent' : 'rgba(76,201,255,.22)') + '; background:' + (n.read ? 'transparent' : 'rgba(10,18,48,.45)');
+    item.innerHTML = `<span class="flag" style="margin-top:1px; background:${toneColor[n.tone] || toneColor.info}22; color:${toneColor[n.tone] || toneColor.info}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg></span>
+      <span style="min-width:0; text-align:left"><span style="display:block; font-weight:600; font-size:12px">${n.title}</span><span style="display:block; font-size:11px; color:var(--muted); margin-top:1px">${n.body}</span></span>
+      <span class="k" style="margin-left:auto">${n.time}</span>`;
+    item.addEventListener('click', () => { n.read = true; renderNotifs(); });
+    list.appendChild(item);
+  }
+  const unread = notifications.filter(n => !n.read).length;
+  const badge = $('#notifBadge');
+  badge.textContent = unread; badge.style.display = unread ? 'grid' : 'none';
+}
+function pushNotif(tone, title, body) {
+  notifications.unshift({ id: notifSeq++, tone, title, body, time: 'Now', read: false });
+  if (notifications.length > 12) notifications.pop();
+  renderNotifs();
+}
+function toggleNotif(force) {
+  const open = force !== undefined ? force : notifPanel.hidden;
+  notifPanel.hidden = !open;
+  $('#notifBtn').setAttribute('aria-expanded', String(open));
+  if (open) toggleProfile(false);
+}
+function toggleProfile(force) {
+  const open = force !== undefined ? force : profilePanel.hidden;
+  profilePanel.hidden = !open;
+  $('#avatarBtn').setAttribute('aria-expanded', String(open));
+  if (open) toggleNotif(false);
+}
+$('#notifBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleNotif(); });
+$('#avatarBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleProfile(); });
+$('#notifReadAll').addEventListener('click', () => { notifications.forEach(n => n.read = true); renderNotifs(); });
+document.addEventListener('pointerdown', (e) => {
+  if (!notifPanel.hidden && !notifPanel.contains(e.target) && e.target.closest('#notifBtn') === null) toggleNotif(false);
+  if (!profilePanel.hidden && !profilePanel.contains(e.target) && e.target.closest('#avatarBtn') === null) toggleProfile(false);
+});
+
+/* ----- search ----- */
+const searchInput = $('#searchInput'), searchResults = $('#searchResults');
+function renderSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
+  const hits = [];
+  for (const c of CITIES) if (c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)) hits.push({ type: 'city', c });
+  for (const f of FLIGHTS) if (f.id.toLowerCase().includes(q) || f.from.code.toLowerCase().includes(q) || f.to.code.toLowerCase().includes(q)) hits.push({ type: 'flight', f });
+  searchResults.hidden = false;
+  if (!hits.length) { searchResults.innerHTML = '<div class="sres-empty">No hubs or flights match that search.</div>'; return; }
+  searchResults.innerHTML = '';
+  hits.slice(0, 6).forEach(h => {
+    const b = document.createElement('button'); b.className = 'sres'; b.type = 'button';
+    if (h.type === 'city') {
+      b.innerHTML = `<span class="flag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0c0 4.9 6.5 11 6.5 11Z"/></svg></span><span>${h.c.name}</span><span class="k">${h.c.code} · ${cityFlightCount(h.c)} flights</span>`;
+      b.addEventListener('click', () => { selectCity(CITIES.indexOf(h.c), { force: true }); searchInput.value = ''; renderSearch(); searchInput.blur(); });
+    } else {
+      b.innerHTML = `<span class="flag"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-4.5V4.2a1.5 1.5 0 0 0-3 0V9L2 13.5v2l8-2.4V17l-2.4 1.6V20l3.9-1 3.9 1v-1.4L13 17v-3.9l8 2.4Z"/></svg></span><span>${h.f.id}</span><span class="k">${h.f.from.code} → ${h.f.to.code}</span>`;
+      b.addEventListener('click', () => { focusFlight(h.f); searchInput.value = ''; renderSearch(); searchInput.blur(); });
+    }
+    searchResults.appendChild(b);
+  });
+}
+searchInput.addEventListener('input', renderSearch);
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const first = searchResults.querySelector('.sres'); if (first) first.click(); }
+  if (e.key === 'Escape') { searchInput.value = ''; renderSearch(); searchInput.blur(); }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.focus(); }
+});
+
+/* ----- timeline controls ----- */
+const scrub = $('#scrub'), scrubHandle = $('#scrubHandle'), scrubFill = $('#scrubFill'), scrubVal = $('#scrubVal');
+(function buildTicks() {
+  const wrap = $('#scrubTicks');
+  for (let h = -6; h <= 6; h++) {
+    if (h === 0) continue;
+    const d = document.createElement('div');
+    d.className = 'tick' + (h % 3 === 0 ? ' major' : '');
+    d.style.left = ((h + 6) / 12 * 100) + '%';
+    wrap.appendChild(d);
+  }
+})();
+function setOffset(v, snap = true) {
+  if (snap) v = Math.round(v * 20) / 20;
+  state.clockOffset = clamp(v, -6, 6);
+  state.simHours = state.clockOffset;
+}
+function updateScrubber() {
+  const pct = (state.clockOffset + 6) / 12 * 100;
+  scrubHandle.style.left = pct + '%';
+  scrubFill.style.width = pct + '%';
+  scrub.setAttribute('aria-valuenow', state.clockOffset.toFixed(2));
+  scrub.setAttribute('aria-valuetext', fmtOffset(state.clockOffset) + ' from now');
+  scrubVal.textContent = fmtOffset(state.clockOffset);
+  const sign = $('#simSign'), off = $('#simOffset');
+  if (Math.abs(state.clockOffset) < 0.05) { sign.textContent = ''; off.textContent = 'Now'; }
+  else { sign.textContent = state.clockOffset > 0 ? '+' : '−'; off.textContent = Math.abs(state.clockOffset).toFixed(1) + 'h'; }
+}
+function scrubFromEvent(e) {
+  const r = scrub.getBoundingClientRect();
+  setOffset(((e.clientX - r.left) / r.width) * 12 - 6);
+}
+let scrubDrag = false;
+scrub.addEventListener('pointerdown', (e) => { scrubDrag = true; scrub.setPointerCapture(e.pointerId); scrubFromEvent(e); });
+scrub.addEventListener('pointermove', (e) => { if (scrubDrag) scrubFromEvent(e); });
+scrub.addEventListener('pointerup', (e) => { scrubDrag = false; try { scrub.releasePointerCapture(e.pointerId); } catch (_) {} });
+scrub.addEventListener('pointercancel', () => { scrubDrag = false; });
+scrub.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setOffset(state.clockOffset - 0.5); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setOffset(state.clockOffset + 0.5); e.preventDefault(); }
+  else if (e.key === 'Home') { setOffset(-6); e.preventDefault(); }
+  else if (e.key === 'End') { setOffset(6); e.preventDefault(); }
+  else if (e.key === 'PageDown') { setOffset(state.clockOffset - 1); e.preventDefault(); }
+  else if (e.key === 'PageUp') { setOffset(state.clockOffset + 1); e.preventDefault(); }
+});
+function setPlaying(on) {
+  state.playing = on;
+  const b = $('#btnPlay');
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Pause simulation' : 'Play simulation');
+  $('#icoPause').style.display = on ? '' : 'none';
+  $('#icoPlay').style.display = on ? 'none' : '';
+  $('#simDot').classList.toggle('amber', !on);
+}
+$('#btnPlay').addEventListener('click', () => setPlaying(!state.playing));
+$('#btnPrev').addEventListener('click', () => setOffset(state.clockOffset - 0.5, false));
+$('#btnNext').addEventListener('click', () => setOffset(state.clockOffset + 0.5, false));
+$('#btnResetT').addEventListener('click', () => setOffset(0, false));
+$$('.sp').forEach(b => b.addEventListener('click', () => {
+  state.speed = +b.dataset.speed;
+  $$('.sp').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+}));
+function zoomBy(factor) {
+  const dist = clamp(controls.getDistance() * factor, controls.minDistance, controls.maxDistance);
+  flyTo(camera.position.clone().normalize().multiplyScalar(dist), 0.35);
+}
+$('#btnZoomIn').addEventListener('click', () => zoomBy(1 / 1.22));
+$('#btnZoomOut').addEventListener('click', () => zoomBy(1.22));
+$('#zoomLvl').addEventListener('click', () => flyTo(camera.position.clone().normalize().multiplyScalar(homeDistance()), 0.7));
+function updateZoomLvl() {
+  $('#zoomLvl').textContent = (homeDistance() / camera.position.length()).toFixed(1) + '×';
+}
+controls.addEventListener('change', updateZoomLvl);
+
+/* ----- fullscreen ----- */
+function isFs() { return !!document.fullscreenElement; }
+function toggleFs() {
+  if (!isFs()) { document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else { document.exitFullscreen?.().catch(() => {}); }
+}
+$('#btnFs').addEventListener('click', toggleFs);
+document.addEventListener('fullscreenchange', () => {
+  const on = isFs();
+  $('#icoFsOn').style.display = on ? 'none' : '';
+  $('#icoFsOff').style.display = on ? '' : 'none';
+  $('#btnFs').setAttribute('aria-label', on ? 'Exit fullscreen' : 'Toggle fullscreen');
+});
+
+/* ----- drawers (small screens) ----- */
+const scrim = $('#scrim');
+function closeDrawers() { document.body.classList.remove('drawer-left', 'drawer-right'); $('#openLeft').setAttribute('aria-expanded', 'false'); $('#openRight').setAttribute('aria-expanded', 'false'); }
+function toggleDrawer(side) {
+  const cls = side === 'left' ? 'drawer-left' : 'drawer-right';
+  const other = side === 'left' ? 'drawer-right' : 'drawer-left';
+  document.body.classList.remove(other);
+  const on = document.body.classList.toggle(cls);
+  $(side === 'left' ? '#openLeft' : '#openRight').setAttribute('aria-expanded', String(on));
+}
+$('#openLeft').addEventListener('click', () => toggleDrawer('left'));
+$('#openRight').addEventListener('click', () => toggleDrawer('right'));
+$('#closeLeft').addEventListener('click', closeDrawers);
+$('#closeRight').addEventListener('click', closeDrawers);
+scrim.addEventListener('click', closeDrawers);
+
+/* ----- global keyboard ----- */
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea';
+  if (e.key === 'Escape') { closeDrawers(); toggleNotif(false); toggleProfile(false); if (!typing && state.selectedCity !== null) selectCity(null, { force: true }); return; }
+  if (typing) return;
+  if (e.key === ' ' && tag !== 'button' && tag !== '[role=slider]' && e.target !== scrub) { e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.key === 'ArrowLeft' && e.target !== scrub) { setOffset(state.clockOffset - 0.25, false); }
+  else if (e.key === 'ArrowRight' && e.target !== scrub) { setOffset(state.clockOffset + 0.25, false); }
+  else if (e.key === '+' || e.key === '=') zoomBy(1 / 1.2);
+  else if (e.key === '-') zoomBy(1.2);
+  else if (e.key.toLowerCase() === 'f') toggleFs();
+});
+
+/* ----- click a city dot on the globe ----- */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObject(earth, false)[0];
+  if (!hit) return;
+  const n = hit.point.clone().normalize();
+  let best = -1, bestDot = Math.cos(2.4 * DEG);
+  CITIES.forEach((c, i) => { const d = n.dot(c.vec); if (d > bestDot) { bestDot = d; best = i; } });
+  if (best >= 0) selectCity(best, { force: true });
+});
+
+/* ============================== resize ============================== */
+function onResize() {
+  const w = innerWidth, h = innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloom.setSize(w, h);
+  starUniforms.uPR.value = Math.min(window.devicePixelRatio || 1, 2);
+  if (w > 1020) closeDrawers(); // drawers only exist under 1020px
+  if (w <= 720) flyTo(latLonToVec(18, 52, 6.4), 0.001);
+}
+/* scroll fade hints */
+function markScroll(el) {
+  const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  el.classList.toggle('at-end', atEnd);
+}
+document.querySelectorAll('.col .scroll, #right .flights').forEach(el => {
+  el.addEventListener('scroll', () => markScroll(el), { passive: true });
+  markScroll(el);
+});
+window.addEventListener('resize', () => { onResize(); document.querySelectorAll('.col .scroll, #right .flights').forEach(markScroll); });
+
+/* ============================== render loop ============================== */
+const clock = new THREE.Clock();
+const _sun = new THREE.Vector3();
+const _camPos = new THREE.Vector3();
+let hidden = false, uiTick = 0, notifEvery = 0, lastSimHours = 0, aiTick = 0, telemetryTick = 0, lastUtcSec = -1;
+
+document.addEventListener('visibilitychange', () => {
+  hidden = document.hidden;
+  if (!hidden) clock.getDelta(); // drop the hidden gap
+});
+
+function updateSun() {
+  // Earth rotates under a sun fixed in inertial space: shift sun longitude 15°/h of sim offset.
+  latLonToVec(16, 30 - state.clockOffset * 15, 1, _sun);
+  uniforms.uSunDir.value.copy(_sun);
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (hidden || !window.__aetherReady) return;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const now = performance.now();
+
+  /* --- simulation time drive --- */
+  if (state.playing && !scrubDrag) {
+    let next = state.clockOffset + dt * 0.05 * state.speed;
+    if (next > 6) next -= 12;
+    setOffset(next, false);
+  }
+  uniforms.uTime.value += dt;
+
+  camera.getWorldPosition(_camPos);
+
+  /* --- clouds, grid, orbits, satellites, pulses --- */
+  clouds.rotation.y = state.cloudPhase + state.simHours * 0.012;
+  if (!reduced) stars.rotation.y += dt * 0.0022;
+  orbitsGroup.rotation.y = state.simHours * 0.018;
+  {
+    const h = state.simHours;
+    satellites.forEach((s, i) => {
+      const a = s.phase + h * s.speed * 2.2;
+      s.sat.position.set(Math.cos(a) * s.r, 0, Math.sin(a) * s.r);
+      s.sat.rotation.y += dt * 0.8; s.sat.rotation.x += dt * 0.35;
+      const pulse = 1 + 0.28 * Math.sin(now * 0.004 + i * 2.1);
+      s.glow.scale.setScalar(0.12 * pulse);
+      s.ring.lookAt(_camPos);
+    });
+    // city rings
+    cityNodes.forEach((cn, i) => {
+      cn.rings.forEach((ring, k) => {
+        const sel = state.selectedCity === i;
+        if (reduced) {
+          ring.scale.setScalar(sel ? 1.8 + k * 0.9 : 1.0 + k * 0.55);
+          ring.material.opacity = sel ? 0.85 : 0.4;
+        } else {
+          const t = fract(now * 0.00042 + ring.userData.phase + i * 0.137);
+          const base = sel ? 1.35 : 1;
+          ring.scale.setScalar(base * (0.9 + t * (sel ? 2.6 : 2.0)));
+          ring.material.opacity = (1 - t) * (sel ? 0.95 : 0.7);
+        }
+        ring.material.color.setHex(sel ? 0xffc46b : (cn.city.id === 'mumbai' || cn.city.id === 'tokyo' ? 0x6fd6ff : 0x4cc9ff));
+      });
+    });
+    // routes + pulses
+    let pi = 0;
+    ROUTES.forEach((r, ri) => {
+      const arc = routeArcs[ri];
+      const hot = state.focusFlight && state.focusFlight.route === r;
+      const flight = FLIGHTS.find(f => f.route === r);
+      const targetOp = hot ? 0.95 : 0.3 + 0.06 * Math.sin(now * 0.0012 + ri);
+      arc.mat.opacity = lerp(arc.mat.opacity, targetOp, 0.08);
+      arc.mat.color.lerp(hot ? arc.hotColor : arc.baseColor, 0.12);
+      for (let k = 0; k < PULSES_PER_ROUTE; k++) {
+        const f = FLIGHTS.find(fl => fl.route === r && fl.dir === (k % 2 === 0 ? 1 : -1)) || flight;
+        const p = flightProgress(f, h);
+        const t = fract((f.dir > 0 ? p : 1 - p) + k * 0.33); // pulses travel in the flight's direction
+        const idx = t * 96, i0 = Math.floor(idx), fr = idx - i0, i1 = Math.min(96, i0 + 1);
+        const a = r.pts[i0], b = r.pts[i1];
+        pulsePos[pi * 3] = lerp(a.x, b.x, fr);
+        pulsePos[pi * 3 + 1] = lerp(a.y, b.y, fr);
+        pulsePos[pi * 3 + 2] = lerp(a.z, b.z, fr);
+        pi++;
+      }
+    });
+    pulseGeo.attributes.position.needsUpdate = true;
+  }
+
+  /* --- flight completion notifications --- */
+  if (state.playing) {
+    for (const f of FLIGHTS) {
+      const p = flightProgress(f, state.simHours);
+      if (p < f.prevP && f.prevP - p > 0.5) {
+        pushNotif('ok', `${f.id} landed at ${f.to.name}`, `${f.from.code} → ${f.to.code} · gate ${['A2','B4','C1','D7'][Math.floor(Math.random() * 4)]} · on block`);
+      }
+      f.prevP = p;
+    }
+  }
+
+  /* --- camera --- */
+  updateSun();
+  updateFly();
+  if (controls.enabled) {
+    controls.autoRotate = !reduced && !state.fly && now > state.suspendAutoUntil && !scrubDrag;
+    controls.update();
+  }
+
+  /* --- UI tick (10 Hz) --- */
+  uiTick += dt;
+  if (uiTick > 0.1) {
+    uiTick = 0;
+    if (state.simHours !== lastSimHours) {
+      updateScrubber(); updateFlightTexts(); lastSimHours = state.simHours;
+      cityNodes.forEach((cn, i) => {
+        const L = labels.find(l => l.kind === 'city' && l.city === cn.city);
+        if (L) L.el.querySelector('[data-count]').textContent = cityFlightCount(cn.city);
+      });
+    }
+    updateZoomLvl();
+  }
+  /* --- telemetry tick --- */
+  telemetryTick += dt;
+  if (telemetryTick > 0.08) {
+    telemetryTick = 0;
+    lerpMetrics(dt * 12);
+    updateMetricDOM();
+  }
+  /* --- UTC clock --- */
+  const d = new Date();
+  if (d.getUTCSeconds() !== lastUtcSec) {
+    lastUtcSec = d.getUTCSeconds();
+    $('#utcClock').textContent = d.toISOString().slice(11, 19);
+    $('#utcDate').textContent = d.toUTCString().slice(5, 16);
+  }
+  /* --- AI rotation while playing --- */
+  if (state.playing && now > state.aiLockedUntil) {
+    aiTick += dt;
+    if (aiTick > 9) { aiTick = 0; state.aiIdx = (state.aiIdx + 1) % aiMessages.length; renderAi(); }
+  }
+  /* --- simulated telemetry nudges --- */
+  notifEvery += dt;
+  if (notifEvery > 3.4) { notifEvery = 0; nudgeTargets(); }
+
+  /* --- labels --- */
+  updateLabels(_camPos, innerWidth, innerHeight);
+
+  composer.render();
+}
+
+/* ============================== boot ============================== */
+async function boot() {
+  onResize();
+  renderAi(); renderNotifs(); updateScrubber(); updateMetricDOM(); setPlaying(true); renderFlights(true);
+  labels.forEach(L => { if (L.kind === 'city') L.el.querySelector('[data-count]').textContent = cityFlightCount(L.city); });
+  camera.position.copy(homePos());
+  camera.lookAt(0, 0, 0);
+  controls.update();
+  loaderText.textContent = 'Establishing orbital link…';
+  await loadAll();
+  loaderText.textContent = 'Calibrating instruments…';
+  updateSun();
+  // one warm-up frame before revealing
+  composer.render();
+  window.__aetherReady = true;
+  clearTimeout(window.__aetherTimer);
+  clock.getDelta();
+  requestAnimationFrame(() => { loader.classList.add('done'); frame(); });
+  // gentle intro flight from further out
+  if (!reduced) {
+    camera.position.copy(latLonToVec(-6, 20, homeDistance() * 1.35));
+    flyTo(homePos(), 1.8);
+  }
+}
+window.__aetherDebug = () => ({ cam: camera.position.toArray().map(v => +v.toFixed(3)), dist: +camera.position.length().toFixed(3), fly: state.fly ? +(((performance.now() - state.fly.start) / 1000) / state.fly.dur).toFixed(2) : null, enabled: controls.enabled, hidden, playing: state.playing, offset: +state.clockOffset.toFixed(3), sim: +state.simHours.toFixed(3) });
+boot().catch(err => {
+  console.error(err);
+  fail(err && err.message ? err.message : 'The 3D globe could not be initialised. Check your connection and reload.');
+});
+
+</script>
+</body>
+</html>
